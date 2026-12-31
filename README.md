@@ -42,8 +42,8 @@ Python 3.13, Django 5.2 LTS, Bootstrap 5 via django-crispy-forms, Pillow, WhiteN
 Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/kneeraazon404/flexy-lite.git
-cd flexy-lite
+git clone https://github.com/karkinirajan/martstore.git
+cd martstore
 uv sync --frozen
 export DJANGO_DEBUG=true      # local work only; the secret key falls back to a dev value
 uv run python manage.py migrate
