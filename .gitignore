@@ -136,3 +136,6 @@ media/profile_pics/
 .venv/
 .pytest_cache/
 .ruff_cache/
+
+# Production settings
+deploy/production.env

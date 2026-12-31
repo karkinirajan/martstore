@@ -1,8 +1,17 @@
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -13,5 +22,19 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run python manage.py makemigrations --check --dry-run
         env:
-          DJANGO_SECRET_KEY: ci-only-key
-      - run: uv run pytest -q
+          DJANGO_DEBUG: "true"
+      - run: uv run python manage.py check --deploy --fail-level WARNING
+        env:
+          DJANGO_SECRET_KEY: ci-only-key-that-is-long-enough-to-pass-the-deployment-check-0123456789
+          MARTSUMMIT_DOMAIN: example.com
+      - name: Tests on SQLite
+        run: uv run pytest -q
+      - name: Tests on PostgreSQL
+        run: uv run pytest -q
+        env:
+          TEST_DATABASE_URL: postgres://postgres:ci-only@localhost:5432/postgres
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build .

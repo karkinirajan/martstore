@@ -1,0 +1,64 @@
+# MartSummit on one server. See docs/05-deployment.md.
+#   docker compose -f deploy/compose.yaml up -d --build
+name: martsummit
+
+x-app: &app
+  build: ..
+  image: martsummit
+  env_file: production.env
+  environment:
+    DJANGO_DEBUG: "false"
+  volumes: ["media:/app/media"]
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    env_file: production.env
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+
+  release:
+    <<: *app
+    command: >
+      sh -c "python manage.py migrate --noinput
+      && python manage.py createcachetable
+      && python manage.py seed_plans"
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck: { disable: true }
+    restart: "no"
+
+  web:
+    <<: *app
+    depends_on:
+      release: { condition: service_completed_successfully }
+
+  # Settles payments whose owner closed the page, and reminds owners before a plan ends.
+  billing:
+    <<: *app
+    command: sh -c "while true; do python manage.py run_billing; sleep 3600; done"
+    depends_on:
+      release: { condition: service_completed_successfully }
+    healthcheck: { disable: true }
+
+  caddy:
+    image: caddy:2-alpine
+    env_file: production.env
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - certificates:/data
+    depends_on:
+      web: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  db:
+  media:
+  certificates:

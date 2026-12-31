@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.env
+.env.*
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.playwright-mcp
+.remember
+brand
+deploy
+docs
+media
+staticfiles
+*.sqlite3
