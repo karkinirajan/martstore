@@ -53,6 +53,6 @@ Try restoring a copy before you need to.
 
 `/internal/healthz` answers `ok` when the app can reach its database. Caddy keeps `/internal/` closed to the public.
 
-## Moving from MartStore
+## Moving from the single shop
 
 See [VERSIONS.md](../VERSIONS.md).

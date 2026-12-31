@@ -18,8 +18,8 @@ def adopt(apps, schema_editor):
         return
     branch = apps.get_model("orders", "Branch").objects.order_by("pk").first()
     store = apps.get_model("stores", "Store").objects.create(
-        name="MartStore",
-        slug="martstore",
+        name="MartSummit Store",
+        slug="martsummit-store",
         city=branch.city if branch else "Kathmandu",
         is_complimentary=True,
     )

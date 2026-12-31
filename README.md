@@ -32,8 +32,8 @@ A mart's customers pay on delivery or pickup. MartSummit takes no payment from t
 Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/karkinirajan/martstore.git
-cd martstore
+git clone https://github.com/karkinirajan/martsummit.git
+cd martsummit
 uv sync --frozen
 export DJANGO_DEBUG=true
 uv run python manage.py migrate

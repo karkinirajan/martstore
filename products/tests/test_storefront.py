@@ -177,7 +177,8 @@ def test_products_from_the_inventory_version_survive_the_upgrade():
     finally:
         executor = MigrationExecutor(connection)
         executor.migrate(executor.loader.graph.leaf_nodes())
-    adopted = Store.objects.get(slug="martstore")
+    adopted = Store.objects.get(slug="martsummit-store")
+    adopted.full_clean()  # the admin can save it, so its address is not a reserved one
     assert adopted.is_live
     assert dict(adopted.members.values_list("user__username", "role")) == {
         "boss": "owner",
