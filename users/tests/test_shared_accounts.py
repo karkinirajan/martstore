@@ -48,14 +48,25 @@ def test_a_guests_cart_stays_in_its_store(client, rice, trap):
     assert rice.name not in other.get(reverse("cart")).content.decode()
 
 
-def test_a_new_email_address_needs_the_password(client, owner):
+def test_a_new_name_or_email_address_needs_the_password(client, owner):
     client.force_login(owner)
     data = {"username": "owner", "email": "thief@example.com"}
-    page = client.post(reverse("profile"), data)
-    assert "current_password" in page.context["u_form"].errors
-    assert User.objects.get(pk=owner.pk).email == owner.email
+    for change in (data, {"username": "thief", "email": owner.email}):
+        page = client.post(reverse("profile"), change)
+        assert "current_password" in page.context["u_form"].errors
+    stored = User.objects.get(pk=owner.pk)
+    assert (stored.username, stored.email) == ("owner", owner.email)
     client.post(reverse("profile"), data | {"current_password": "pw-12345-xyz"})
     assert User.objects.get(pk=owner.pk).email == "thief@example.com"
+
+
+def test_the_password_cannot_be_guessed_on_the_profile_page(client, owner):
+    client.force_login(owner)
+    data = {"username": "owner", "email": "thief@example.com"}
+    for n in range(8):
+        client.post(reverse("profile"), data | {"current_password": f"guess-{n}"})
+    client.post(reverse("profile"), data | {"current_password": "pw-12345-xyz"})
+    assert User.objects.get(pk=owner.pk).email == owner.email
 
 
 def test_superusers_log_in_on_the_platform_only(platform, trap):

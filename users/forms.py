@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
+from stores import throttle
+
 from .models import profile
 
 
@@ -19,7 +21,7 @@ class UserUpdateForm(forms.ModelForm):
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
         required=False,
         strip=False,
-        help_text="Needed only to change your email address.",
+        help_text="Needed only to change your username or email.",
     )
 
     class Meta:
@@ -27,12 +29,15 @@ class UserUpdateForm(forms.ModelForm):
         fields = ["username", "email"]
 
     def clean(self):
-        # A new address can reset the password, so a borrowed session must not be able to set it.
+        # These open the account in every store, so a borrowed session must not change them.
         data = super().clean()
-        if "email" in self.changed_data and "email" in data:
-            stored = User.objects.get(pk=self.instance.pk)
-            if not stored.check_password(data.get("current_password", "")):
-                self.add_error("current_password", "Enter your password to change your email.")
+        if {"username", "email"} & set(self.changed_data) and not self.errors:
+            account = str(self.instance.pk)
+            if throttle.too_many("password", account, 8):
+                self.add_error("current_password", "Too many tries. Wait 15 minutes.")
+            elif not self.instance.check_password(data["current_password"]):
+                throttle.count("password", account, minutes=15)
+                self.add_error("current_password", "Enter your password to make this change.")
         return data
 
 
