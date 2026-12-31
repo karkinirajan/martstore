@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html
 
 from .models import CustomDomain, Membership, Plan, Store
 
@@ -26,7 +28,17 @@ class CustomDomainInline(admin.TabularInline):
 
 @admin.register(Store)
 class StoreAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug", "city", "country", "plan", "paid_until", "live", "is_suspended")
+    list_display = (
+        "name",
+        "slug",
+        "city",
+        "country",
+        "plan",
+        "paid_until",
+        "live",
+        "is_suspended",
+        "office",
+    )
     list_filter = ("is_suspended", "is_complimentary", "plan", "country")
     search_fields = ("name", "slug", "city", "email", "domains__name")
     inlines = [MembershipInline, CustomDomainInline]
@@ -35,3 +47,7 @@ class StoreAdmin(admin.ModelAdmin):
     @admin.display(boolean=True, description="open")
     def live(self, store):
         return store.is_live
+
+    @admin.display(description="back office")
+    def office(self, store):
+        return format_html('<a href="{}">Enter</a>', reverse("open_my_store", args=[store.slug]))

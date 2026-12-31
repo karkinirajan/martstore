@@ -2,6 +2,8 @@
 
 from django.contrib import admin
 from django.contrib.admin.apps import AdminConfig
+from django.shortcuts import redirect
+from django.urls import reverse
 
 
 class PlatformAdminSite(admin.AdminSite):
@@ -11,6 +13,16 @@ class PlatformAdminSite(admin.AdminSite):
 
     def has_permission(self, request):
         return request.user.is_active and request.user.is_superuser
+
+    def login(self, request, extra_context=None):
+        """Use the site's own login page, which limits wrong passwords."""
+        # This module is read before the apps are ready, and the import needs them.
+        from django.contrib.auth.views import redirect_to_login
+
+        if self.has_permission(request):
+            return redirect("admin:index")
+        after = request.GET.get("next") or reverse("admin:index")
+        return redirect_to_login(after, reverse("login"))
 
 
 class PlatformAdminConfig(AdminConfig):

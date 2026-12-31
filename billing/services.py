@@ -57,6 +57,18 @@ def start(store, plan, period, gateway, user):
     )
 
 
+def time_left(store, plan, now):
+    """The time a store has already paid for, as time on ``plan``.
+
+    Days on another plan count at the ratio of the monthly prices. Otherwise one month of the
+    dearest plan would turn a whole year of the cheapest one into it.
+    """
+    left = max(timedelta(0), (store.paid_until or now) - now)
+    if store.plan and store.plan != plan and plan.monthly_price:
+        left = left * store.plan.monthly_price / plan.monthly_price
+    return left
+
+
 @transaction.atomic
 def confirm(payment, transaction_id=""):
     """Mark a payment as paid and give the store its time. Safe to call twice."""
@@ -66,7 +78,7 @@ def confirm(payment, transaction_id=""):
     store = Store.objects.select_for_update().get(pk=payment.store_id)
     now = timezone.now()
     # Paying early adds to the time left; paying late starts from today.
-    begins = max(now, store.paid_until or now)
+    begins = now + time_left(store, payment.plan, now)
     store.paid_until = add_months(begins, 12 if payment.period == Payment.Period.YEAR else 1)
     store.plan = payment.plan
     store.save(update_fields=["paid_until", "plan"])

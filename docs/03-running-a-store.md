@@ -35,4 +35,4 @@ If your plan includes it, add the domain under **Domain**, create the two DNS re
 
 ## Plans
 
-Plans do not renew by themselves. You get an email five days before yours ends, and the store stays open for three days after. Paying early adds to the time you have left. Nothing is deleted when a plan ends.
+Plans do not renew by themselves. You get an email five days before yours ends, and the store stays open for three days after. Paying early adds to the time you have left. If you change plan, the days left are converted by price: 30 days on a plan at half the price become 15. Nothing is deleted when a plan ends.

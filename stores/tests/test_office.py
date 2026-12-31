@@ -98,6 +98,13 @@ def test_nobody_is_invited_as_an_owner(boss):
     assert "role" in page.context["form"].errors
 
 
+def test_invitations_cannot_be_used_to_send_spam(boss, store):
+    for n in range(22):
+        boss.post(reverse("team"), {"email": f"s{n}@example.com", "role": "staff"})
+        store.invitations.all().delete()
+    assert len(mail.outbox) == 20
+
+
 def test_the_last_owner_stays(boss, store, hire):
     mine = store.members.get()
     boss.post(reverse("team_remove", args=[mine.pk]))

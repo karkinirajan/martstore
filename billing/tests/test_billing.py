@@ -173,6 +173,18 @@ def test_paying_early_adds_and_paying_late_starts_today(unpaid, plan):
         assert abs(ends - services.add_months(base, 1)) < timedelta(minutes=1)
 
 
+@pytest.mark.parametrize(("old", "new", "days"), [(999, 5994, 50), (5994, 999, 1800)])
+def test_time_left_on_another_plan_counts_at_its_price(unpaid, plan, old, new, days):
+    before = Plan.objects.create(name="Old", slug="old", monthly_price=old, yearly_price=old * 10)
+    after = Plan.objects.create(name="New", slug="new", monthly_price=new, yearly_price=new * 10)
+    now = timezone.now()
+    unpaid.plan, unpaid.paid_until = before, now + timedelta(days=300)
+    unpaid.save()
+    ends = services.confirm(paying(unpaid, after)).covers_until
+    expected = services.add_months(now + timedelta(days=days), 1)
+    assert abs(ends - expected) < timedelta(minutes=1)
+
+
 def test_months_end_on_a_real_day():
     assert services.add_months(datetime(2027, 1, 31, tzinfo=UTC), 1).day == 28
     assert services.add_months(datetime(2028, 2, 29, tzinfo=UTC), 12).day == 28

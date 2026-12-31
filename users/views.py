@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
@@ -38,12 +39,20 @@ class LoginView(auth_views.LoginView):
         return super().form_invalid(form)
 
     def form_valid(self, form):
+        if self.request.store and form.get_user().is_superuser:
+            # A store's owner controls its domain, so the platform's keys are not used there.
+            form.add_error(None, "Log in on the MartSummit site and open the store from there.")
+            return super().form_invalid(form)
         throttle.forget("login", self._who()[1])
         return super().form_valid(form)
 
 
 class PasswordResetView(auth_views.PasswordResetView):
-    """Django's reset with a limit, so nobody can flood an inbox."""
+    """Django's reset with a limit, so nobody can flood an inbox.
+
+    The link always leads to the platform's own domain. An account works in every store, so a
+    link to a domain that some store's owner controls would hand them the account.
+    """
 
     template_name = "users/password_reset.html"
 
@@ -51,7 +60,15 @@ class PasswordResetView(auth_views.PasswordResetView):
         visitor = throttle.visitor_address(self.request)
         if not throttle.too_many("reset", visitor, 10):
             throttle.count("reset", visitor, minutes=60)
-            return super().form_valid(form)
+            form.save(
+                domain_override=settings.MARTSUMMIT_DOMAIN + settings.MARTSUMMIT_PORT,
+                use_https=settings.MARTSUMMIT_SCHEME == "https",
+                token_generator=self.token_generator,
+                email_template_name=self.email_template_name,
+                subject_template_name=self.subject_template_name,
+                request=self.request,
+            )
+            return redirect(self.get_success_url())
         messages.error(self.request, "Too many requests. Wait an hour and try again.")
         return redirect("password_reset")
 

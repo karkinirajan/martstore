@@ -12,7 +12,7 @@ from billing import gateways
 from stores import seo, services, throttle
 from stores.forms import NewStoreForm, OwnerForm
 from stores.mail import send
-from stores.models import Plan
+from stores.models import Plan, Store
 
 from .content import FEATURES, QUESTIONS
 from .forms import EnquiryForm
@@ -248,10 +248,10 @@ def my_stores(request):
 @require_safe
 @login_required
 def open_my_store(request, slug):
-    membership = get_object_or_404(
-        request.user.memberships.select_related("store__plan"), store__slug=slug
-    )
-    return redirect(services.entry_link(membership.store, request.user))
+    stores = Store.objects.select_related("plan")
+    if not request.user.is_superuser:
+        stores = stores.filter(members__user=request.user)
+    return redirect(services.entry_link(get_object_or_404(stores, slug=slug), request.user))
 
 
 def not_found(request, exception=None):

@@ -112,6 +112,11 @@ def team(request):
         if room_in_team(store) == 0:
             messages.error(request, "Your plan's team limit is reached. Change plan to add more.")
             return redirect("team")
+        # Anyone can open a store, so without this it could be used to send mail to strangers.
+        if throttle.too_many("invite", str(store.pk), 20):
+            messages.error(request, "Too many invitations. Wait an hour and try again.")
+            return redirect("team")
+        throttle.count("invite", str(store.pk), minutes=60)
         invitation = form.save()
         send(
             f"Join {store.name} on MartSummit",

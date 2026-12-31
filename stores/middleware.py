@@ -64,6 +64,28 @@ class StoreMiddleware:
         return response
 
 
+class SessionPlaceMiddleware:
+    """Ties a session to the store it began in.
+
+    All sessions are in one table, and a store's owner controls the traffic of their own domain.
+    Without this, a session cookie seen there would work in every other store.
+    """
+
+    KEY = "_place"
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        here = request.store.pk if request.store else 0
+        if request.session.get(self.KEY, here) != here:
+            request.session.flush()
+        response = self.get_response(request)
+        if request.session.modified and not request.session.is_empty():
+            request.session[self.KEY] = here
+        return response
+
+
 class OpeningHoursMiddleware:
     """Shows a notice in place of a store that is not open yet, or whose plan has ended."""
 

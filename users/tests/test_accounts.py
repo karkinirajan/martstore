@@ -109,6 +109,7 @@ class ProfileViewTest(TestCase):
             {
                 "username": "profuser_updated",
                 "email": "updated@p.com",
+                "current_password": "TestPass#123",
             },
         )
         self.assertEqual(response.status_code, 302)

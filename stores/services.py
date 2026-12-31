@@ -2,6 +2,7 @@
 
 import dns.exception
 import dns.resolver
+from django.contrib.auth.models import User
 from django.core import signing
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -92,14 +93,11 @@ def read_entry(store, token):
         data = signing.loads(token, salt=ENTRY_SALT, max_age=ENTRY_SECONDS)
     except signing.BadSignature:
         return None
-    member = (
-        Membership.objects.select_related("user")
-        .filter(store=store, user_id=data["user"], user__is_active=True)
-        .first()
-    )
-    if data["store"] != store.pk or member is None or _stamp(member.user) != data["seen"]:
+    user = User.objects.filter(pk=data["user"], is_active=True).first()
+    if data["store"] != store.pk or user is None or _stamp(user) != data["seen"]:
         return None
-    return member.user
+    allowed = user.is_superuser or store.members.filter(user=user).exists()
+    return user if allowed else None
 
 
 def verify_domain(domain):

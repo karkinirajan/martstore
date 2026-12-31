@@ -26,6 +26,8 @@ Names, SKUs and coupon codes belong to one store, so two stores can use the same
 
 An account works everywhere on MartSummit. Orders, points and saved lists belong to one store. A login lasts on one address only; owners move from the platform to their store by a link that works once, for 60 seconds.
 
+A store's owner controls the traffic of their own domain, so nothing seen there may open another store. Sessions are tied to the store they began in, password-reset links always lead to the platform's domain, changing an email address needs the password, and superusers log in only on the platform.
+
 | Role | Can |
 |---|---|
 | Staff | see products, handle orders |
