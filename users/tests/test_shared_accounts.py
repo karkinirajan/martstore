@@ -6,12 +6,11 @@ So nothing that passes through one store's address may open the account somewher
 import pytest
 from django.contrib.auth.models import User
 from django.core import mail
-from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 
 from stores.models import CustomDomain
-from stores.tests.helpers import other_store, visitor
+from stores.tests.helpers import Visitor, log_in_from_shop, other_store, visitor
 
 
 @pytest.fixture
@@ -23,7 +22,7 @@ def trap(owner):
 
 
 def office(store):
-    return Client(headers={"host": store.platform_host})
+    return Visitor(store.platform_host)
 
 
 def test_reset_links_lead_to_the_platform_only(trap, owner):
@@ -34,11 +33,8 @@ def test_reset_links_lead_to_the_platform_only(trap, owner):
 
 @pytest.mark.parametrize("target", ["client", "platform", "same store"])
 def test_a_session_works_only_where_it_began(request, trap, owner, target):
-    link = office(trap).post(
-        reverse("login") + "?next=/orders/", {"username": "owner", "password": "pw-12345-xyz"}
-    )["Location"]
     there = visitor(trap)
-    there.get(link.partition(".com")[2])
+    there.get(log_in_from_shop(there, trap, "owner"))
     assert there.get(reverse("my_orders")).status_code == 200
     thief = office(trap) if target == "same store" else request.getfixturevalue(target)
     thief.cookies["sessionid"] = there.cookies["sessionid"].value

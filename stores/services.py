@@ -9,6 +9,7 @@ from django.contrib.auth.models import User
 from django.core import signing
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare
 from django.utils.text import slugify
 
 from orders.models import Branch
@@ -104,18 +105,19 @@ def _stamp(user):
     return user.last_login.isoformat() if user.last_login else ""
 
 
-def entry_link(store, user, shop_page=None):
+def entry_link(store, user, shop_page=None, mark=None):
     """A link that signs ``user`` in at the store. It works once, for a minute.
 
     It opens the back office on the platform's address or, for a shopper, ``shop_page`` on the
-    store's own. A link for one of the two does not work on the other.
+    store's own. A link for one of the two does not work on the other. A shopper's link works
+    only in the browser with this ``mark``, so nobody can log others in to their own account.
     """
     host = store.host if shop_page else store.platform_host
-    data = {"host": host, "user": user.pk, "seen": _stamp(user), "page": shop_page}
+    data = {"host": host, "user": user.pk, "seen": _stamp(user), "page": shop_page, "mark": mark}
     return f"{origin(host)}/enter/?{urlencode({'token': signing.dumps(data, salt=ENTRY_SALT)})}"
 
 
-def read_entry(store, host, token):
+def read_entry(store, host, token, mark=None):
     """``(user, page)`` for a good link, else None. Signing in changes ``last_login``, which
     spends the link."""
     try:
@@ -126,7 +128,8 @@ def read_entry(store, host, token):
     if data["host"] != host or user is None or _stamp(user) != data["seen"]:
         return None
     if data["page"]:
-        return user, data["page"]
+        same_browser = mark and data["mark"] and constant_time_compare(mark, data["mark"])
+        return (user, data["page"]) if same_browser else None
     team = user.is_superuser or store.members.filter(user=user).exists()
     return (user, "staff_home") if team else None
 

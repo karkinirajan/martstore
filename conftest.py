@@ -1,27 +1,20 @@
 import pytest
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.test import Client, SimpleTestCase
+from django.test import SimpleTestCase
 
 from orders.models import Branch, DeliveryArea
 from products.models import Brand, Category, Department, Product
 from stores.models import Membership, Role, Store
 from stores.scoping import use_store
+from stores.tests.helpers import Visitor
 
-
-class StoreClient(Client):
-    """A visitor on the test store's address."""
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, headers={"host": "testmart.martsummit.test"}, **kwargs)
-
-
-SimpleTestCase.client_class = StoreClient
+SimpleTestCase.client_class = Visitor
 
 
 @pytest.fixture
 def client():
-    return StoreClient()
+    return Visitor()
 
 
 @pytest.fixture(autouse=True)
@@ -82,7 +75,7 @@ def shopper(db):
 @pytest.fixture
 def platform():
     """A visitor on the platform's own site."""
-    return Client(headers={"host": settings.MARTSUMMIT_DOMAIN})
+    return Visitor(settings.MARTSUMMIT_DOMAIN)
 
 
 @pytest.fixture

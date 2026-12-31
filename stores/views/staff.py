@@ -17,6 +17,7 @@ from orders.models import Branch, DeliveryArea, Order
 from products.models import LOW_STOCK_AT, Product
 from stores import services, throttle
 from stores.access import role_required
+from stores.addresses import MARK_COOKIE
 from stores.forms import DomainForm, InvitationForm, StoreSettingsForm
 from stores.limits import room_in_team
 from stores.mail import send
@@ -26,13 +27,20 @@ from stores.models import CustomDomain, Invitation, Role
 @require_safe
 def enter(request):
     """Arrive already signed in, from the platform's site or the login page."""
-    entry = services.read_entry(request.store, request.site_host, request.GET.get("token", ""))
+    entry = services.read_entry(
+        request.store,
+        request.site_host,
+        request.GET.get("token", ""),
+        request.COOKIES.get(MARK_COOKIE),
+    )
     if entry is None:
         messages.info(request, "That link has ended. Log in to open your store.")
         return redirect("login")
     user, page = entry
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-    return redirect(page)
+    response = redirect(page)
+    response.delete_cookie(MARK_COOKIE, samesite="Lax")
+    return response
 
 
 def _setup_steps(store):

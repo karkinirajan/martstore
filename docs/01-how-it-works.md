@@ -30,6 +30,7 @@ A store's owner controls the traffic of their own domain, so nothing seen there 
 
 - Logging in, accounts and the back office are only on the platform's addresses. `stores/addresses.py` lists those pages. They keep working if the domain breaks.
 - A session works only on the address it began on.
+- The link back to a store's own domain works only in the browser that left it to log in.
 - Password-reset links always lead to the platform's domain.
 - Changing a username or email needs the password.
 - The team and superusers never get a session on a store's own domain.

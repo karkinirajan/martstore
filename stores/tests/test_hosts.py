@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from stores.models import CustomDomain, Plan
 
-from .helpers import other_store, visitor
+from .helpers import Visitor, log_in_from_shop, other_store, visitor
 
 
 @pytest.fixture
@@ -15,7 +15,7 @@ def small_plan():
 
 
 def at(host, path="/", **extra):
-    return Client(headers={"host": host}).get(path, **extra)
+    return Visitor(host).get(path, **extra)
 
 
 def test_the_host_chooses_the_site():
@@ -49,13 +49,13 @@ def test_accounts_and_the_office_stay_on_the_platforms_address(clerk, shopper, r
     office = "http://testmart.martsummit.test"
     for path in ("/staff/", "/inventory/", "/users/login/?next=/checkout/", "/users/register/"):
         moved = at("shop.example.com", path)
-        assert (moved.status_code, moved["Location"]) == (302, office + path)
+        assert moved.status_code == 302 and moved["Location"].startswith(office + path), path
     # A form sent to the store's own domain is not read there.
     data = {"username": "asha", "password": "pw-12345-xyz"}
     sent = visitor(store).post("/users/login/", data)
     assert sent.status_code == 302 and "sessionid" not in sent.cookies
 
-    team = Client(headers={"host": "testmart.martsummit.test"})
+    team = Visitor("testmart.martsummit.test")
     team.force_login(clerk)
     for path in ("/", "/staff/", rice.get_absolute_url()):
         assert team.get(path).status_code == 200, path  # works even if the domain is broken
@@ -70,18 +70,45 @@ def test_a_shopper_comes_back_to_the_stores_domain_logged_in(shopper, rice, stor
     CustomDomain.objects.create(store=store, name="shop.example.com", verified_at=timezone.now())
     shop = visitor(store)
     shop.post(f"/cart/{rice.pk}/", {"quantity": "+1"})
-    office = Client(headers={"host": "testmart.martsummit.test"})
-    page = office.get("/users/login/?next=/orders/")
+    link = log_in_from_shop(shop, store, "asha")
+    office = Visitor(store.platform_host)
+    page = office.get("/users/login/")
     assert "http://shop.example.com" in page["Content-Security-Policy"].partition("form-action")[2]
-    data = {"username": "asha", "password": "pw-12345-xyz"}
-    back = office.post("/users/login/?next=/orders/", data)
-    assert back["Location"].startswith("http://shop.example.com/enter/?token=")
-    link = back["Location"].removeprefix("http://shop.example.com")
     assert office.get(link)["Location"] == "/users/login/"  # good on the other address only
     assert shop.get(link)["Location"] == "/orders/"
     assert shop.get("/orders/").status_code == 200
     assert rice.name in shop.get("/cart/").content.decode()
-    assert "/users/login/" in visitor(store).get(link)["Location"]
+    assert "/users/login/" in shop.get(link)["Location"]
+
+
+def test_nobody_can_log_others_in_to_their_own_account(shopper, store):
+    CustomDomain.objects.create(store=store, name="shop.example.com", verified_at=timezone.now())
+    link = log_in_from_shop(visitor(store), store, "asha")
+    victim = visitor(store)
+    assert "/users/login/" in victim.get(link)["Location"]
+    victim.get("/users/login/")  # has a mark, but not the same one
+    assert "/users/login/" in victim.get(link)["Location"]
+    assert victim.get("/orders/").status_code == 302
+
+    # Without a mark there is no link, and the login starts again at the store's domain.
+    data = {"username": "asha", "password": "pw-12345-xyz"}
+    reply = Visitor(store.platform_host).post("/users/login/?next=/orders/", data)
+    assert reply["Location"] == "http://shop.example.com/users/login/?next=%2Forders%2F"
+
+
+def test_a_mark_lasts_while_someone_signs_up(shopper, store):
+    CustomDomain.objects.create(store=store, name="shop.example.com", verified_at=timezone.now())
+    shop, office = visitor(store), Visitor(store.platform_host)
+    office.get(shop.get("/users/register/")["Location"].partition(".test")[2])
+    data = {"username": "asha", "password": "pw-12345-xyz"}
+    link = office.post("/users/login/", data)["Location"]
+    assert shop.get(link.partition(".com")[2])["Location"] == "/"
+
+
+def test_a_session_without_a_place_is_refused(clerk, store):
+    old = Client(headers={"host": store.host})
+    old.force_login(clerk)
+    assert old.get("/staff/").status_code == 302
 
 
 def test_a_domain_is_not_used_on_a_plan_without_it(small_plan):

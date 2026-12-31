@@ -1,13 +1,15 @@
 """Turns the host name of a request into the store it is for."""
 
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.http import HttpResponse, HttpResponsePermanentRedirect
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from .access import role_of
-from .addresses import is_office, origin
-from .models import CustomDomain, Store
+from .addresses import MARK_COOKIE, is_office, origin
+from .models import CustomDomain, Store, new_token
 from .scoping import use_store
 from .views.internal import healthz, tls_check
 
@@ -52,10 +54,28 @@ class StoreMiddleware:
         if host not in (store.host, store.platform_host):
             return self._move(request, store.host)
         if host != store.platform_host and is_office(request.path):
-            return redirect(origin(store.platform_host) + request.get_full_path())
+            return self._to_office(request, store)
         request.store = store
         with use_store(store), timezone.override(store.time_zone):
             return self.get_response(request)
+
+    @staticmethod
+    def _to_office(request, store):
+        """Send a visitor on. One who may log in gets a mark, so only they can use the link back."""
+        if not request.path.startswith("/users/"):
+            return redirect(origin(store.platform_host) + request.get_full_path())
+        mark = request.COOKIES.get(MARK_COOKIE) or new_token()
+        path = request.get_full_path()
+        path += ("&" if "?" in path else "?") + urlencode({"from": mark})
+        response = redirect(origin(store.platform_host) + path)
+        response.set_cookie(
+            MARK_COOKIE,
+            mark,
+            secure=settings.SESSION_COOKIE_SECURE,
+            httponly=True,
+            samesite="Lax",
+        )
+        return response
 
     @staticmethod
     def _move(request, host):
@@ -79,7 +99,7 @@ class SessionPlaceMiddleware:
 
     def __call__(self, request):
         here = request.site_host
-        if request.session.get(self.KEY, here) != here:
+        if not request.session.is_empty() and request.session.get(self.KEY) != here:
             request.session.flush()
         response = self.get_response(request)
         if request.session.modified and not request.session.is_empty():

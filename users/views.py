@@ -1,11 +1,14 @@
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.urls import reverse
 
 from stores import services, throttle
-from stores.addresses import is_office
+from stores.addresses import is_office, origin
 
 from .forms import ProfileUpdateForm, UserRegisterForm, UserUpdateForm
 
@@ -14,10 +17,20 @@ TRIES_PER_VISITOR = 40  # and for one visitor over all names; an office may shar
 SIGN_UPS = 20  # new accounts from one address in an hour
 
 
+def remember_mark(request):
+    """Keep the mark of a browser sent from a store's own domain until it has logged in."""
+    if request.GET.get("from"):
+        request.session["mark"] = request.GET["from"][:100]
+
+
 class LoginView(auth_views.LoginView):
     """Django's login with a limit on wrong passwords."""
 
     template_name = "users/login.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        remember_mark(request)
+        return super().dispatch(request, *args, **kwargs)
 
     def _who(self):
         visitor = throttle.visitor_address(self.request)
@@ -45,7 +58,12 @@ class LoginView(auth_views.LoginView):
         if store and store.host != store.platform_host and not is_office(after):
             team = user.is_superuser or store.members.filter(user=user).exists()
             if not team:  # the team stays here, where their work is
-                return redirect(services.entry_link(store, user, after))
+                mark = self.request.session.pop("mark", None)
+                if mark:
+                    return redirect(services.entry_link(store, user, after, mark))
+                # They did not come from the store's domain, so start there to get a mark.
+                start = f"{reverse('login')}?{urlencode({'next': after})}"
+                return redirect(origin(store.host) + start)
         return super().form_valid(form)
 
 
@@ -76,6 +94,7 @@ class PasswordResetView(auth_views.PasswordResetView):
 
 
 def register(request):
+    remember_mark(request)
     if request.method == "POST":
         visitor = throttle.visitor_address(request)
         if throttle.too_many("register", visitor, SIGN_UPS):

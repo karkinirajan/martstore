@@ -4,7 +4,6 @@ import pytest
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.management import call_command
-from django.test import Client
 from django.urls import reverse
 
 from orders.models import Branch
@@ -12,6 +11,7 @@ from platform_site.models import Enquiry
 from products.models import Category, Department
 from stores.models import Plan, Store
 from stores.scoping import use_store
+from stores.tests.helpers import Visitor
 
 NEW_STORE = {"name": "Himal Mart", "slug": "himal-mart", "country": "NP", "city": "Pokhara"}
 NEW_OWNER = {
@@ -41,7 +41,7 @@ def test_opening_a_store_from_nothing(platform):
 
     link = reply["Location"]
     assert link.startswith("http://himal-mart.martsummit.test/enter/?token=")
-    inside = Client(headers={"host": "himal-mart.martsummit.test"})
+    inside = Visitor("himal-mart.martsummit.test")
     home = inside.get(link.partition(".test")[2], follow=True)
     assert home.status_code == 200 and "Himal Mart today" in home.content.decode()
     assert "Customers cannot see this store yet" in home.content.decode()
@@ -115,5 +115,5 @@ def test_password_reset_works_on_the_platform(platform, owner):
 def test_the_demonstration_store():
     call_command("seed_store", store="demo-mart", name="Demo Mart", verbosity=0)
     demo = Store.objects.get(slug="demo-mart")
-    page = Client(headers={"host": demo.host}).get("/")
+    page = Visitor(demo.host).get("/")
     assert page.status_code == 200 and "Demo Mart" in page.content.decode()

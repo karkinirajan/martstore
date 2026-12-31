@@ -11,6 +11,8 @@ OFFICE = (
     *("/staff/", "/inventory/", "/addnew/", "/edit/", "/update/", "/delete/"),
     *("/join/", "/users/"),
 )
+# On a store's own domain: marks the browser that left to log in.
+MARK_COOKIE = "login_from"
 
 
 def is_office(path):
