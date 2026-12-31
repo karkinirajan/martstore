@@ -1,0 +1,50 @@
+@ Cleaning & Household | सरसफाइ र घरायसी | bucket sky yellow | #1d6f9e | 12 | Laundry, dishwash, floors, paper and repellents
+
+# Laundry | लुगा धुने | pouch | surf sabun nirma lugadhune
+> Test on a hidden seam before treating stains.
+Surf Excel | {Easy Wash, Quick Wash, Matic Top Load, Matic Front Load} Powder | 500 g=160, 1 kg=310 | pouch blue orange
+Wheel | Detergent Powder, {Lemon, Active} | 500 g=70, 1 kg=135, 3 kg=390 | pouch green yellow
+Ariel | {Complete, Matic} Powder | 500 g=190, 1 kg=370 | pouch green white
+Surf Excel | Matic Liquid, {Top Load, Front Load} | 1 L=390, 2 L=750 | detergent blue orange
+Comfort | Fabric Conditioner, {Morning Fresh, Lily Fresh, Pure} | 860 ml=440 | detergent sky
+- | {Liquid Bleach, Stain Remover, Fabric Blue} | 500 ml=130 | detergent white blue
+
+# Dishwash | भाँडा माझ्ने | detergent | vim bhada majhne
+> Rinse dishes under running water.
+Vim | Dishwash Bar, {Lemon, Pudina} | 200 g=40, 500 g=95 | soap green yellow
+Vim | Dishwash Liquid, {Lemon, Anti Smell} | 250 ml=110, 750 ml=290 | detergent yellow green
+Exo | Dishwash, {Round, Bar} | 250 g=60, 500 g=115 | soap teal
+Scotch-Brite | {Scrub Pad, Sponge Wipe, Steel Scrubber} | Pack of 1=50, Pack of 3=140 | sponge green yellow
+
+# Floor & Toilet Cleaners | भुइँ र शौचालय सफा गर्ने | detergent | harpic lizol phenyl
+> Never mix cleaning products. Keep out of reach of children.
+Harpic | {Original, Lemon, Bleach} Toilet Cleaner | 500 ml=180, 1 L=340 | detergent blue red
+Lizol | Floor Cleaner, {Citrus, Floral, Lavender, Pine} | 500 ml=190, 975 ml=340 | detergent yellow
+Dettol | Antiseptic Liquid | 125 ml=160, 500 ml=480 | oilbottle gold green
+- | {White, Black} Phenyl | 1 L=130, 5 L=580 | oiljar white
+- | {Kitchen Degreaser, Bathroom Cleaner} Spray | 500 ml=260 | spraybottle orange
+
+# Tissue & Foil | टिस्यु र फोइल | roll | paper napkin
+> Keep dry.
+- | Toilet Roll, {2-ply, 3-ply} | Pack of 4=190, Pack of 10=440 | roll white sky
+- | {Kitchen Towel, Facial Tissue, Paper Napkin} | Pack of 1=110, Pack of 3=310 | roll white leaf
+- | {Aluminium Foil, Cling Film, Baking Paper} | 9 m=170, 25 m=390 | box grey
+- | Garbage Bags, {Small, Medium, Large} | 30 pcs=130 | roll black
+
+# Repellents & Fresheners | लामखुट्टे र सुगन्ध | spray | machhar goodknight odonil
+> Use in a ventilated room and keep away from food.
+Good Knight | {Gold Flash Refill, Power Activ Refill} | 45 ml=110, 2 x 45 ml=210 | bottle orange blue
+Good Knight | Liquid Vapouriser Machine | 1 set=190 | box orange blue
+Mortein | {Coil, Insect Killer Spray} | 1 pc=180 | spray red
+Odonil | Air Freshener Block, {Lavender, Jasmine, Rose} | 50 g=75, 3 x 50 g=210 | box purple
+Ambi Pur | Room Spray, {Lavender, Citrus} | 275 g=490 | spray purple
+- | Naphthalene Balls | 100 g=60, 250 g=140 | clearbag white
+
+# Brooms, Mops & Buckets | कुचो, मप र बाल्टिन | broom | kucho jhadu baltin poccha
+> Air dry after use.
+- | {Amriso, Coconut Stick, Plastic} Broom | 1 pc=160 | broom tan
+- | {Flat Mop, Spin Mop Set, Cotton Mop} | 1 pc=790 | broom sky
+- | Plastic Bucket, {Red, Blue, Green} | 10 L=260, 20 L=420 | bucket blue
+- | {Dustpan Set, Toilet Brush, Floor Wiper} | 1 pc=240 | broom teal
+- | Dustbin, {Swing Lid, Pedal} | 10 L=490, 25 L=990 | bucket grey
+- | Rubber Gloves, {M, L} | 1 pair=130 | gloves yellow

@@ -1,0 +1,63 @@
+@ Fruits & Vegetables | फलफूल र तरकारी | round red leaf | #277a31 | 1 | Vegetables, saag, herbs and fruit by weight
+
+# Vegetables | तरकारी | round | tarkari sabji sabzi golbheda alu aalu pyaj kauli banda
+> Keep in a cool, airy place and wash before cooking.
+- | {Local, Hybrid} Tomato | 500 g=45, 1 kg=85 | round red leaf
+- | {Red, White, Mude} Potato | 1 kg=60, 5 kg=285 | potato tan
+- | {Red, Indian Dry} Onion | 1 kg=85, 5 kg=410 | onion maroon
+- | {Local, Terai} Cauliflower | 500 g=50, 1 kg=95 | cauliflower leaf cream
+- | {Green, Red} Cabbage | 1 kg=55 | cabbage leaf
+- | Carrot | 500 g=50, 1 kg=95 | carrot orange leaf
+- | White Radish | 1 kg=50 | carrot white leaf
+- | {Local, Hybrid} Cucumber | 500 g=45, 1 kg=85 | cucumber green
+- | {Long, Round} Brinjal | 500 g=40, 1 kg=75 | brinjal purple green
+- | Bitter Gourd | 500 g=60, 1 kg=115 | cucumber leaf
+- | Bottle Gourd | 1 kg=65 | cucumber leaf cream
+- | {Ripe, Green} Pumpkin | 1 kg=60 | pumpkin orange green
+- | Okra | 500 g=55, 1 kg=105 | beans green
+- | {Local, French} Green Beans | 500 g=65, 1 kg=125 | beans leaf
+- | Green Peas | 500 g=80, 1 kg=155 | beans leaf
+- | {Green, Red, Yellow} Capsicum | 250 g=60, 500 g=115 | round green leaf
+- | Broccoli | 500 g=80, 1 kg=155 | cauliflower green green
+- | Button Mushroom | 200 g=90, 500 g=215 | mushroom cream tan
+- | Oyster Mushroom | 200 g=75, 500 g=180 | mushroom white grey
+- | Sweet Corn | 2 pcs=70, 500 g=85 | corn yellow leaf
+- | Colocasia Root | 1 kg=110 | potato brown
+- | Yam | 1 kg=130 | potato brown
+
+# Saag & Herbs | साग र मसला पात | leafy | saag sag dhaniya rayo palungo adhuwa lasun khursani
+> Wrap in a damp cloth and refrigerate; best used within two days.
+- | Mustard Greens (Rayo Saag) | 1 bunch=30, 500 g=55 | leafy green
+- | Spinach (Palungo) | 1 bunch=35, 500 g=60 | leafy green
+- | Garden Cress (Chamsur) | 1 bunch=30 | leafy leaf
+- | Fenugreek Greens (Methi) | 1 bunch=30 | leafy leaf
+- | Coriander Leaves | 100 g=25, 250 g=55 | leafy leaf
+- | Mint Leaves | 100 g=30 | leafy green
+- | Spring Onion | 250 g=45 | leafy leaf white
+- | {Iceberg, Green Leaf} Lettuce | 1 pc=75 | cabbage leaf
+- | Ginger | 250 g=45, 1 kg=170 | ginger tan
+- | {Local, Chinese} Garlic | 250 g=75, 1 kg=290 | garlic white
+- | Green Chilli | 100 g=20, 250 g=45 | chilli green
+- | Akabare Chilli | 100 g=70, 250 g=165 | chilli red
+- | Lemon | 4 pcs=50, 1 kg=190 | citrus yellow
+
+# Fresh Fruits | ताजा फलफूल | apple | phalphul syau kera aap suntala
+> Ripen at room temperature, then refrigerate.
+- | {Mustang, Jumla, Fuji, Royal Gala} Apple | 1 kg=290, 2 kg=570 | apple red leaf
+- | {Malbhog, Robusta} Banana | 1 dozen=140, 2 dozen=270 | banana yellow
+- | {Maldaha, Dasheri} Mango | 1 kg=160, 3 kg=465 | mango yellow orange
+- | {Gorkha, Imported} Orange | 1 kg=180, 2 kg=350 | citrus orange
+- | Sweet Lime (Mausam) | 1 kg=170 | citrus leaf
+- | Pomegranate | 500 g=190, 1 kg=370 | apple maroon tan
+- | {Green, Black} Grapes | 500 g=170, 1 kg=330 | grapes leaf
+- | Papaya | 1 kg=110 | mango orange
+- | Pineapple | 1 pc=140 | pineapple gold green
+- | Watermelon | 1 kg=60, 3 kg=175 | melon green red
+- | {Green, Gold} Kiwi | 500 g=190, 1 kg=370 | potato brown
+- | Pear | 1 kg=220 | apple leaf
+- | Guava | 1 kg=130 | round leaf
+- | Avocado | 500 g=240, 1 kg=470 | mango green
+- | Strawberry | 250 g=220 | berry red leaf
+- | Dragon Fruit | 500 g=260 | mango pink leaf
+- | Litchi | 500 g=140, 1 kg=270 | berry maroon
+- | Fresh Coconut | 1 pc=110 | coconut brown

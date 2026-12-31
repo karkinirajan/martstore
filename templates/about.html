@@ -1,50 +1,17 @@
 {% extends "base.html" %}
-{% block title %}About{% endblock title %}
-
+{% block title %}About{% endblock %}
 {% block content %}
-<section class="surface-card section-shell">
-    <div class="row g-4 align-items-start">
-        <div class="col-lg-7">
-            <p class="eyebrow mb-3">About FlexyLite</p>
-            <h1 class="hero-title display-6 mb-3">Inventory control with less noise and more signal.</h1>
-            <p class="hero-copy">FlexyLite is a focused inventory workspace for small grocery operations. It keeps product data, stock levels, and location details visible without crowding the screen or the workflow.</p>
-            <p class="hero-copy mb-0">The updated interface uses a responsive design, clearer hierarchy, and stronger visual contrast so daily stock work stays quick on desktop, tablet, and phone.</p>
-        </div>
-        <div class="col-lg-5">
-            <div class="info-card mb-3">
-                <h3>What it does</h3>
-                <p>Tracks product SKU, quantity, warehouse location, and the latest action in one surface.</p>
-            </div>
-            <div class="info-card mb-3">
-                <h3>Why it is cleaner</h3>
-                <p>Shared layout, accessible controls, and no legacy Bootstrap 3 dependencies.</p>
-            </div>
-            <div class="info-card">
-                <h3>Deployment ready</h3>
-                <p>Environment-driven settings, Whitenoise static handling, and a uv-managed dependency manifest.</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="row g-3 mt-2">
-        <div class="col-md-4">
-            <div class="feature-card h-100">
-                <h3>Responsive tables</h3>
-                <p>Product rows stay readable on smaller screens without losing the editing flow.</p>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="feature-card h-100">
-                <h3>Modern auth pages</h3>
-                <p>Login, register, and password reset screens now match the main inventory experience.</p>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="feature-card h-100">
-                <h3>Safer operations</h3>
-                <p>Write actions are restricted to superusers and delete actions are POST-based.</p>
-            </div>
-        </div>
-    </div>
-</section>
-{% endblock content %}
+<div class="wrap--narrow prose">
+    <h1>About MartStore</h1>
+    <p>MartStore is a full supermarket you can shop from home: vegetables and dal, momo and noodles, school copies, puja items, kitchen steel and small appliances.</p>
+    <h2>How an order works</h2>
+    <ol>
+        <li>Fill your cart, then choose home delivery or store pickup and a time that suits you.</li>
+        <li>We confirm the order and pack it. You can cancel any time before it is packed.</li>
+        <li>You pay when you receive it: cash, card machine, or a wallet or bank QR.</li>
+    </ol>
+    <h2>MartStore Club</h2>
+    <p>Every account is a Club account. You earn 1 point for each Rs. 100 of goods once an order is completed, and each point takes Rs. 1 off a later order. Points do not pay for delivery.</p>
+    <p><a class="btn btn-brand" href="{% url 'departments' %}">Shop by department</a></p>
+</div>
+{% endblock %}

@@ -6,7 +6,6 @@ from users import views as user_views
 urlpatterns = [
     path("register/", user_views.register, name="register"),
     path("profile/", user_views.profile, name="profile"),
-    path("about/", user_views.about, name="about"),
     path(
         "login/",
         auth_views.LoginView.as_view(template_name="users/login.html"),

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load store crispy_forms_tags %}
+{% block title %}Checkout{% endblock %}
+{% block header %}
+<header class="masthead"><div class="wrap masthead-row"><a class="logo" href="{% url 'index' %}">MartStore</a><div class="masthead-links"><a href="{% url 'cart' %}">{% icon "cart" %}Back to cart</a></div></div></header>
+{% endblock %}
+{% block content %}
+<div class="wrap">
+    <h1>Checkout</h1>
+    {% if not user.is_authenticated %}<p class="mt-2">Have an account? <a href="{% url 'login' %}?next={% url 'checkout' %}">Log in</a> to earn Club points and keep your orders in one place.</p>{% endif %}
+    <form id="checkout" class="till" method="post" data-once novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="expected_goods_total" value="{{ quote.goods_total }}">
+        <div>
+            {% if form.errors %}<div class="alert alert-danger" role="alert">Some details need fixing. Look for the notes in red below.</div>{% endif %}
+            <fieldset class="step"><legend>How would you like to get it?</legend>
+                <div class="options">{% for radio in form.method %}<label class="option">{{ radio.tag }}{{ radio.choice_label }}</label>{% endfor %}</div>
+                {% for error in form.method.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </fieldset>
+            <fieldset class="step"><legend>Your details</legend>
+                <div class="two">{{ form.name|as_crispy_field }}{{ form.phone|as_crispy_field }}</div>
+                {{ form.email|as_crispy_field }}
+            </fieldset>
+            <fieldset class="step"><legend>Where</legend>
+                <div data-for="delivery">{{ form.area|as_crispy_field }}{{ form.address|as_crispy_field }}{{ form.landmark|as_crispy_field }}</div>
+                <div data-for="pickup">{{ form.branch|as_crispy_field }}</div>
+            </fieldset>
+            <fieldset class="step"><legend>When</legend>
+                <div style="max-width: 16rem">{{ form.date|as_crispy_field }}</div>
+                <div class="options" role="group" aria-label="Time">{% for radio in form.slot %}<label class="option">{{ radio.tag }}{{ radio.choice_label }}</label>{% endfor %}</div>
+                {% for error in form.slot.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </fieldset>
+            <fieldset class="step"><legend>How will you pay when you receive it?</legend>
+                <div class="options">{% for radio in form.payment %}<label class="option">{{ radio.tag }}{{ radio.choice_label }}</label>{% endfor %}</div>
+                {% for error in form.payment.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                <div class="mt-3">{{ form.notes|as_crispy_field }}</div>
+            </fieldset>
+        </div>
+        <aside class="bill" aria-label="Bill">
+            <h2>Bill</h2>
+            <dl>
+                {% for line in cart.lines %}<dt>{{ line.quantity }} × {{ line.product.name }}, {{ line.product.unit_size }}</dt><dd>{{ line.total|rupees }}</dd>{% endfor %}
+            </dl>
+            <dl>
+                <dt>Goods</dt><dd>{{ quote.goods_total|rupees }}</dd>
+                {% if quote.coupon_discount %}<dt>Coupon {{ quote.coupon_code }}</dt><dd class="off">-{{ quote.coupon_discount|rupees }}</dd>{% endif %}
+                {% if quote.points_used %}<dt class="bill-points">Club points</dt><dd class="bill-points off">-{{ quote.points_used|rupees }}</dd>{% endif %}
+                <dt>Delivery</dt><dd id="bill-delivery" aria-live="polite">By area</dd>
+                <dt class="grand">Total</dt><dd class="grand" id="bill-total" aria-live="polite">{{ quote.goods_total|rupees }}</dd>
+            </dl>
+            {% if quote.points_used %}<label class="tick mb-3"><input class="form-check-input" type="checkbox" name="use_points" {% if form.use_points.value %}checked{% endif %}>Use {{ quote.points_used }} of my {{ points_balance }} points</label>{% endif %}
+            <button class="btn btn-brand btn-lg">Place order</button>
+        </aside>
+    </form>
+    {{ pricing|json_script:"pricing" }}
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}

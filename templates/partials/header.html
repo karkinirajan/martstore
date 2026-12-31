@@ -1,0 +1,49 @@
+{% load store %}
+<header>
+    <div class="masthead">
+        <div class="wrap masthead-row">
+            <a class="logo" href="{% url 'index' %}">MartStore</a>
+            <div class="search" role="search">
+                <form action="{% url 'search' %}">
+                    <input type="search" name="q" value="{{ search_text }}" placeholder="Search chamal, chiya, soap…" aria-label="Search products" autocomplete="off">
+                    <button aria-label="Search">{% icon "search" %}</button>
+                </form>
+                <div class="suggest" data-url="{% url 'suggest' %}" hidden></div>
+            </div>
+            <nav class="masthead-links" aria-label="Your account">
+                {% if user.is_authenticated %}
+                <a href="{% url 'my_orders' %}">{% icon "user" %}<span class="word">Orders</span></a>
+                <a href="{% url 'wishlist' %}">{% icon "heart" %}<span class="word">My list</span></a>
+                {% else %}
+                <a href="{% url 'login' %}">{% icon "user" %}<span class="word">Log in</span></a>
+                {% endif %}
+                <a class="cart-link" href="{% url 'cart' %}">{% icon "cart" %}<span class="word">Cart</span> <span class="count" data-cart-count>{{ cart.count }}</span></a>
+            </nav>
+        </div>
+    </div>
+    <div class="aislebar">
+        <div class="wrap">
+            <details class="aisles-menu">
+                <summary>{% icon "menu" %}Departments</summary>
+                <nav class="aisles-panel" aria-label="All departments">
+                    <ul class="wrap">
+                        {% for aisle in aisles %}
+                        <li>
+                            <a class="aisle-name" href="{{ aisle.get_absolute_url }}">{{ aisle.name }}</a>
+                            {% for category in aisle.categories.all %}<a href="{% url 'category' aisle.slug category.slug %}">{{ category.name }}</a>{% endfor %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            </details>
+            <nav class="aislebar-scroll" aria-label="Popular departments">
+                <a href="{% url 'offers' %}" {% if request.resolver_match.url_name == 'offers' %}aria-current="page"{% endif %}>Offers</a>
+                {% for aisle in aisles|slice:":5" %}<a href="{{ aisle.get_absolute_url }}" {% if department.pk == aisle.pk %}aria-current="page"{% endif %}>{{ aisle.name }}</a>{% endfor %}
+            </nav>
+            <nav class="aislebar-end" aria-label="Help">
+                {% if user.is_staff %}<a href="{% url 'staff_orders' %}">Staff</a>{% endif %}
+                <a href="{% url 'track' %}">Track order</a>
+            </nav>
+        </div>
+    </div>
+</header>

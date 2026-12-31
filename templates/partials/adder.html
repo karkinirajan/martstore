@@ -1,0 +1,11 @@
+{% load store %}{% in_cart product as qty %}
+<form class="adder {% if not plain %}js-cart{% endif %}" method="post" action="{% url 'cart_set' product.pk %}" data-qty="{{ qty }}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="btn {% if big %}btn-brand{% else %}btn-plain{% endif %} add" name="quantity" value="+1" aria-label="Add {{ product.name }}, {{ product.unit_size }} to cart">Add to cart</button>
+    <div class="stepper">
+        <button name="quantity" value="-1" aria-label="One fewer {{ product.name }}">{% icon "minus" %}</button>
+        <output>{{ qty }}</output>
+        <button name="quantity" value="+1" aria-label="One more {{ product.name }}">{% icon "plus" %}</button>
+    </div>
+</form>

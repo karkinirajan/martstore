@@ -9,7 +9,7 @@ __pycache__/
 # Distribution / packaging
 .Python
 build/
-flexyenv
+
 develop-eggs/
 dist/
 downloads/
@@ -131,6 +131,7 @@ dmypy.json
 
 # Generated / user content
 staticfiles/
+media/products/
 media/profile_pics/
 .venv/
 .pytest_cache/

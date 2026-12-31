@@ -1,0 +1,46 @@
+@ Tea, Coffee & Drinks | चिया, कफी र पेय | mug white gold | #0f7f74 | 8 | Chiya, coffee, juice, water and cold drinks
+
+# Tea | चिया | teabox | chiya chiyapatti ilam
+> Store in an airtight tin away from spices.
+Tokla | {Gold CTC, Classic CTC, Masala} Tea | 200 g=150, 500 g=355 | teabox red gold
+Rakura | {Green, Lemongrass, Tulsi, Masala, Earl Grey} Tea Bags | 25 bags=170, 100 bags=590 | teabox green
+Tata | Tea, {Premium, Gold} | 250 g=230, 500 g=440 | teabox red green
+Lipton | {Yellow Label, Green, Honey Lemon Green} Tea Bags | 25 bags=230, 100 bags=790 | teabox yellow red
+- | Ilam {Orthodox, White, Oolong, Golden Tips} Tea | 50 g=290, 100 g=560 | teabox teal gold
+
+# Coffee | कफी | jar | kafi nescafe
+> Keep the lid tight.
+Nescafé | Classic Instant Coffee | 50 g=290, 100 g=540, 200 g=1020 | jar red brown
+Nescafé | Gold, {Blend, Decaf} | 100 g=1190 | jar gold brown
+Bru | {Instant, Gold} Coffee | 50 g=210, 100 g=400 | jar green brown
+- | Himalayan Arabica, {Whole Bean, Medium Ground, Dark Ground} | 250 g=590, 500 g=1150 | pouch brown
+- | 3-in-1 Coffee Sachets | 10 pcs=190, 30 pcs=540 | box brown cream
+
+# Health Drinks | पौष्टिक पेय | jar | horlicks bournvita
+> Mix with warm milk.
+Horlicks | {Classic Malt, Chocolate, Women's} | 500 g=590 | jar orange blue
+Bournvita | Chocolate Malt Drink | 500 g=570, 1 kg=1090 | jar purple brown
+
+# Soft Drinks | कोल्ड ड्रिंक्स | bottle | coke pepsi cold drink soda
+> Serve chilled.
+Coca-Cola | Cola, {Original, Zero Sugar} | 250 ml=40, 1.5 L=170, 2.25 L=230 | bottle red black
+Pepsi | Cola, {Original, Black} | 250 ml=40, 1.5 L=165, 2.25 L=225 | bottle blue black
+Sprite | Lemon Lime Drink | 250 ml=40, 1.5 L=170, 2.25 L=230 | bottle green yellow
+Fanta | Orange Drink | 250 ml=40, 1.5 L=170, 2.25 L=230 | bottle orange
+Mountain Dew | Citrus Drink | 250 ml=40, 1.5 L=165, 2.25 L=225 | bottle leaf red
+7UP | Lemon Lime Drink | 250 ml=40, 1.5 L=165 | bottle green red
+Coca-Cola | Can, {Original, Zero Sugar} | 330 ml=95 | can red black
+Red Bull | Energy Drink, {Original, Sugar Free} | 250 ml=170 | can navy red
+- | {Soda Water, Tonic Water} | 500 ml=50 | bottle sky
+
+# Juice | जुस | carton | jus ras frooti real
+> Shake well and refrigerate after opening.
+Real | Fruit Juice, {Mixed Fruit, Orange, Mango, Litchi, Pomegranate, Guava} | 200 ml=55, 1 L=270 | carton red
+Frooti | Mango Drink | 160 ml=30, 1.2 L=190 | carton yellow orange
+Tang | Drink Mix, {Orange, Mango, Lemon} | 500 g=390 | pouch orange blue
+- | {Sea Buckthorn, Rhododendron} Squash | 700 ml=420 | oilbottle orange
+
+# Water | पानी | bottle | pani khanepani jar
+> Return empty 20 L jars to the counter.
+- | Drinking Water | 500 ml=20, 1 L=25, 12 x 1 L=280, 20 L jar=80 | bottle sky white
+- | Himalayan Spring Water | 500 ml=40, 1 L=70 | bottle blue white

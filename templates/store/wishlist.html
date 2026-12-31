@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}My list{% endblock %}
+{% block content %}
+<div class="wrap">
+    <h1 class="mb-4">My list</h1>
+    {% if products %}<ul class="shelf">{% for product in products %}{% include "partials/item.html" %}{% endfor %}</ul>
+    {% else %}<div class="empty"><h2>Nothing saved yet</h2><p>Tap the heart on any product to keep it here for next time.</p><a class="btn btn-brand" href="{% url 'departments' %}">Shop by department</a></div>{% endif %}
+</div>
+{% endblock %}

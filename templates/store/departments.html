@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load store %}
+{% block title %}All departments{% endblock %}
+{% block content %}
+<div class="wrap">
+    <h1>All departments</h1>
+    {% for aisle in aisles %}
+    <section class="bay" style="margin-top: 2rem">
+        <div class="aisle-head" style="--sign: {{ aisle.color }}">
+            <div><h2><a href="{{ aisle.get_absolute_url }}" style="color:#fff">{{ aisle.name }}</a></h2><p>Aisle {{ aisle.aisle }}: <span class="ne" lang="ne">{{ aisle.name_ne }}</span></p></div>
+            {% art aisle %}
+        </div>
+        <ul class="chips">{% for category in aisle.categories.all %}<li><a class="chip" href="{% url 'category' aisle.slug category.slug %}">{{ category.name }}</a></li>{% endfor %}</ul>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}
