@@ -68,7 +68,9 @@ def test_your_stores(platform, owner, store):
     page = platform.get("/my-stores/").content.decode()
     assert "Test Mart" in page
     path = re.search(r"/my-stores/testmart/", page)[0]
-    assert platform.get(path)["Location"].startswith("http://testserver/enter/?token=")
+    assert platform.get(path)["Location"].startswith(
+        "http://testmart.martsummit.test/enter/?token="
+    )
     Store.objects.create(name="X", slug="notmine", city="C")
     assert platform.get("/my-stores/notmine/").status_code == 404
 

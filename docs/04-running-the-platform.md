@@ -10,7 +10,7 @@ The admin is at `https://<domain>/admin/`, for superusers only.
 | Close a store | **Stores**, tick *is suspended* |
 | Record cash or a bank transfer | **Payments → Add**. This starts the plan at once. |
 | Read messages | **Enquiries** |
-| Help inside a store | **Stores**, press *Enter* beside it. Superusers cannot log in on a store's own address, because its owner controls that domain. |
+| Help inside a store | **Stores**, press *Enter* beside it. It opens on the platform's address, never on the store's own domain. |
 
 Payments cannot be edited or deleted. If a gateway is down when an owner returns, the payment stays *started* and `run_billing` asks again every hour for seven days.
 

@@ -6,8 +6,8 @@
 |---|---|
 | `<domain>` | the platform: plans, sign-up, `/admin/` |
 | `www.<domain>` | redirects to the platform |
-| `<store>.<domain>` | that store |
-| a store's own verified domain | that store; its platform address then redirects here |
+| `<store>.<domain>` | that store: its shop, accounts and back office |
+| a store's own verified domain | that store's shop; customers are sent here from the address above |
 | anything else | 404 |
 
 `stores.middleware.StoreMiddleware` runs first, finds the store and makes it current for the request. `ALLOWED_HOSTS` is open because this middleware is the check: it refuses every host it does not know.
@@ -24,9 +24,15 @@ Names, SKUs and coupon codes belong to one store, so two stores can use the same
 
 ## People
 
-An account works everywhere on MartSummit. Orders, points and saved lists belong to one store. A login lasts on one address only; owners move from the platform to their store by a link that works once, for 60 seconds.
+An account works everywhere on MartSummit. Orders, points and saved lists belong to one store. A login lasts on one address only. A link that works once, for 60 seconds, carries it from the platform to a store, or from the login page to a store's own domain.
 
-A store's owner controls the traffic of their own domain, so nothing seen there may open another store. Sessions are tied to the store they began in, password-reset links always lead to the platform's domain, changing a username or email needs the password, and superusers log in only on the platform.
+A store's owner controls the traffic of their own domain, so nothing seen there may open another store:
+
+- Logging in, accounts and the back office are only on the platform's addresses. `stores/addresses.py` lists those pages. They keep working if the domain breaks.
+- A session works only on the address it began on.
+- Password-reset links always lead to the platform's domain.
+- Changing a username or email needs the password.
+- The team and superusers never get a session on a store's own domain.
 
 | Role | Can |
 |---|---|

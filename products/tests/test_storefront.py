@@ -144,16 +144,17 @@ def test_inventory_is_for_staff_only(client, rice, shopper, clerk):
     assert client.get(url, {"aisle": "²"}).status_code == 200
 
 
-def test_price_rules_on_the_product_form(client, admin_client, shelf):
+def test_price_rules_on_the_product_form(client, admin_user, shelf):
+    client.force_login(admin_user)
     data = {
         **{"name": "Rice", "p_sku": "R", "category": shelf.pk, "description": "d", "quantity": 1},
         **{"location": "L", "action": "N"},
     }
     url = reverse("product_add")
     for price, mrp in ((0, 0), (-5, 0), (100, 90)):
-        assert admin_client.post(url, {**data, "price": price, "mrp": mrp}).status_code == 200
+        assert client.post(url, {**data, "price": price, "mrp": mrp}).status_code == 200
     assert not Product.objects.exists()
-    admin_client.post(url, {**data, "price": 100, "mrp": 0})
+    client.post(url, {**data, "price": 100, "mrp": 0})
     assert Product.objects.get().mrp == 100
 
 

@@ -1,9 +1,12 @@
-"""Limits on how often one visitor may try something, kept in the shared cache."""
+"""Limits on how often one visitor may try something, counted in the database."""
 
 import hashlib
-import time
+from datetime import timedelta
 
-from django.core.cache import cache
+from django.db.models import F
+from django.utils import timezone
+
+from .models import Attempt
 
 
 def visitor_address(request):
@@ -13,27 +16,27 @@ def visitor_address(request):
 
 
 def _key(name, who):
-    return f"throttle:{name}:{hashlib.sha256(who.encode()).hexdigest()[:32]}"
+    return f"{name}:{hashlib.sha256(who.encode()).hexdigest()}"
 
 
 def too_many(name, who, limit):
-    return _read(_key(name, who))[0] >= limit
-
-
-def _read(key):
-    tries, ends = cache.get(key) or (0, 0)
-    return (tries, ends) if ends > time.time() else (0, 0)
+    now = timezone.now()
+    return Attempt.objects.filter(key=_key(name, who), ends_at__gt=now, tries__gte=limit).exists()
 
 
 def count(name, who, minutes):
     """Add one try. The count ends ``minutes`` after the first, however many follow."""
-    # cache.incr() is not used: on the database cache it cuts the time left to five minutes.
-    key, now = _key(name, who), time.time()
-    tries, ends = _read(key)
-    if not tries:
-        ends = now + minutes * 60
-    cache.set(key, (tries + 1, ends), max(1, ends - now))
+    key, now = _key(name, who), timezone.now()
+    ends = now + timedelta(minutes=minutes)
+    # Added by the database itself, so tries made at the same moment are all counted.
+    Attempt.objects.get_or_create(key=key, defaults={"ends_at": ends})
+    Attempt.objects.filter(key=key, ends_at__lte=now).update(tries=0, ends_at=ends)
+    Attempt.objects.filter(key=key).update(tries=F("tries") + 1)
 
 
 def forget(name, who):
-    cache.delete(_key(name, who))
+    Attempt.objects.filter(key=_key(name, who)).delete()
+
+
+def clear_ended():
+    Attempt.objects.filter(ends_at__lte=timezone.now()).delete()

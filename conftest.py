@@ -1,26 +1,36 @@
 import pytest
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.core.cache import cache
-from django.test import Client
-from django.utils import timezone
+from django.test import Client, SimpleTestCase
 
 from orders.models import Branch, DeliveryArea
 from products.models import Brand, Category, Department, Product
-from stores.models import CustomDomain, Membership, Role, Store
+from stores.models import Membership, Role, Store
 from stores.scoping import use_store
+
+
+class StoreClient(Client):
+    """A visitor on the test store's address."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, headers={"host": "testmart.martsummit.test"}, **kwargs)
+
+
+SimpleTestCase.client_class = StoreClient
+
+
+@pytest.fixture
+def client():
+    return StoreClient()
 
 
 @pytest.fixture(autouse=True)
 def store(db):
-    """The store that the test client's own host, ``testserver``, belongs to."""
+    """The store that the test client visits."""
     # A unittest class runs this fixture once per test but undoes it once per class.
     shop, _ = Store.objects.get_or_create(
         slug="testmart",
         defaults={"name": "Test Mart", "city": "Kathmandu", "is_complimentary": True},
-    )
-    CustomDomain.objects.get_or_create(
-        store=shop, name="testserver", defaults={"verified_at": timezone.now()}
     )
     with use_store(shop):
         yield shop
@@ -73,11 +83,6 @@ def shopper(db):
 def platform():
     """A visitor on the platform's own site."""
     return Client(headers={"host": settings.MARTSUMMIT_DOMAIN})
-
-
-@pytest.fixture(autouse=True)
-def fresh_limits():
-    cache.clear()
 
 
 @pytest.fixture

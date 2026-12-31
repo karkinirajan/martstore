@@ -7,6 +7,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from products.models import Product
+from stores.limits import team_size
 from stores.mail import send
 from stores.models import Role, Store
 
@@ -40,9 +41,12 @@ def check_fits(store, plan):
         raise PlanTooSmall(
             f"You have {products:,} products and {plan.name} allows {plan.max_products:,}."
         )
-    team = store.members.count()
+    team = team_size(store)
     if plan.max_team is not None and team > plan.max_team:
-        raise PlanTooSmall(f"Your team has {team} people and {plan.name} allows {plan.max_team}.")
+        raise PlanTooSmall(
+            f"Your team has {team} people, counting invitations, and {plan.name} allows "
+            f"{plan.max_team}."
+        )
 
 
 def start(store, plan, period, gateway, user):
@@ -111,11 +115,11 @@ def settle(payment, give_up=True):
 
 
 def _to_owners(store, subject, template, **context):
+    """Returns how many owners the email was sent to."""
     owners = store.members.filter(role=Role.OWNER).select_related("user")
     context |= {"store": store, "billing_url": store.url("billing")}
-    for owner in owners:
-        if owner.user.email:
-            send(f"MartSummit: {subject}", template, context, to=owner.user.email)
+    addresses = [owner.user.email for owner in owners if owner.user.email]
+    return sum(send(f"MartSummit: {subject}", template, context, to=to) for to in addresses)
 
 
 def settle_open_payments():
@@ -149,7 +153,10 @@ def send_reminders(days=5):
             .exclude(reminded_for=store.paid_until)
             .update(reminded_for=store.paid_until)
         )
-        if claimed:
-            _to_owners(store, "Your plan ends soon", "renewal")
+        if not claimed:
+            continue
+        if _to_owners(store, "Your plan ends soon", "renewal"):
             sent += 1
+        else:  # try again on the next run
+            Store.objects.filter(pk=store.pk).update(reminded_for=None)
     return sent

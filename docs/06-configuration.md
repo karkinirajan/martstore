@@ -23,4 +23,4 @@ Settings come from environment variables. With Docker they are in `deploy/produc
 | `KHALTI_SECRET_KEY` | empty | Khalti is offered when set |
 | `DJANGO_LOG_LEVEL` | `INFO` | |
 
-With `DJANGO_DEBUG=false` the app also forces HTTPS, secure cookies and HSTS, and keeps sign-in limits in the database, which needs `manage.py createcachetable` once.
+With `DJANGO_DEBUG=false` the app also forces HTTPS, secure cookies and HSTS.

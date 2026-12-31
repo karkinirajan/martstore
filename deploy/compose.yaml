@@ -26,7 +26,6 @@ services:
     <<: *app
     command: >
       sh -c "python manage.py migrate --noinput
-      && python manage.py createcachetable
       && python manage.py seed_plans"
     depends_on:
       db: { condition: service_healthy }

@@ -2,10 +2,11 @@
 
 from django.conf import settings
 from django.http import HttpResponse, HttpResponsePermanentRedirect
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from .access import role_of
+from .addresses import is_office, origin
 from .models import CustomDomain, Store
 from .scoping import use_store
 from .views.internal import healthz, tls_check
@@ -34,7 +35,7 @@ class StoreMiddleware:
             return INTERNAL[request.path](request)
         host = request.get_host().rpartition(":")[0] or request.get_host()
         host = host.lower().rstrip(".")
-        request.store = None
+        request.store, request.site_host = None, host
 
         if host in settings.PLATFORM_HOSTS:
             request.urlconf = PLATFORM_URLS
@@ -47,37 +48,37 @@ class StoreMiddleware:
             return HttpResponse(
                 "There is no store at this address.", status=404, content_type="text/plain"
             )
-        # One address per store, so search engines never see the same shop twice.
-        if host != store.host and request.method in ("GET", "HEAD"):
+        # One address for each page, so search engines never see the same shop twice.
+        if host not in (store.host, store.platform_host):
             return self._move(request, store.host)
+        if host != store.platform_host and is_office(request.path):
+            return redirect(origin(store.platform_host) + request.get_full_path())
         request.store = store
         with use_store(store), timezone.override(store.time_zone):
             return self.get_response(request)
 
-    def _move(self, request, host):
-        response = HttpResponsePermanentRedirect(
-            f"{settings.MARTSUMMIT_SCHEME}://{host}{settings.MARTSUMMIT_PORT}"
-            f"{request.get_full_path()}"
-        )
-        # A store may drop its own domain later, so browsers must not remember this for ever.
-        response["Cache-Control"] = "max-age=3600"
+    @staticmethod
+    def _move(request, host):
+        response = HttpResponsePermanentRedirect(origin(host) + request.get_full_path())
+        # A store may drop its own domain later, so browsers must ask again each time.
+        response["Cache-Control"] = "no-cache"
         return response
 
 
 class SessionPlaceMiddleware:
-    """Ties a session to the store it began in.
+    """Ties a session to the host it began on.
 
     All sessions are in one table, and a store's owner controls the traffic of their own domain.
     Without this, a session cookie seen there would work in every other store.
     """
 
-    KEY = "_place"
+    KEY = "_host"
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        here = request.store.pk if request.store else 0
+        here = request.site_host
         if request.session.get(self.KEY, here) != here:
             request.session.flush()
         response = self.get_response(request)
@@ -87,8 +88,15 @@ class SessionPlaceMiddleware:
 
 
 class OpeningHoursMiddleware:
-    """Shows a notice in place of a store that is not open yet, or whose plan has ended."""
+    """Shows a notice in place of a store that is not open yet, or whose plan has ended.
 
+    Also sends customers on to a store's own domain. The team may use the whole shop on the
+    platform's address, where they are logged in.
+    """
+
+    # Served on both addresses: the login page needs them, and a browser would not follow a
+    # redirect to another site for them.
+    BOTH_ADDRESSES = {"enter", "logout", "suggest", "manifest", "logo_icon"}
     ALWAYS_OPEN = {
         *("login", "logout", "register", "enter", "join", "robots", "manifest", "logo_icon"),
         *("password_reset", "password_reset_done", "password_reset_confirm"),
@@ -108,7 +116,16 @@ class OpeningHoursMiddleware:
 
     def process_view(self, request, view, args, kwargs):
         store = request.store
-        if store is None or store.is_live or role_of(request):
+        if store is None or role_of(request):
+            return None
+        if (
+            request.site_host != store.host
+            and request.method in ("GET", "HEAD")
+            and not is_office(request.path)
+            and request.resolver_match.url_name not in self.BOTH_ADDRESSES
+        ):
+            return StoreMiddleware._move(request, store.host)
+        if store.is_live:
             return None
         if request.resolver_match.url_name in self.ALWAYS_OPEN:
             return None

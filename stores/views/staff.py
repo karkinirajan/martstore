@@ -20,18 +20,19 @@ from stores.access import role_required
 from stores.forms import DomainForm, InvitationForm, StoreSettingsForm
 from stores.limits import room_in_team
 from stores.mail import send
-from stores.models import CustomDomain, Invitation, Membership, Role
+from stores.models import CustomDomain, Invitation, Role
 
 
 @require_safe
 def enter(request):
-    """Arrive from the platform's site already signed in."""
-    user = services.read_entry(request.store, request.GET.get("token", ""))
-    if user is None:
+    """Arrive already signed in, from the platform's site or the login page."""
+    entry = services.read_entry(request.store, request.site_host, request.GET.get("token", ""))
+    if entry is None:
         messages.info(request, "That link has ended. Log in to open your store.")
         return redirect("login")
+    user, page = entry
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-    return redirect("staff_home")
+    return redirect(page)
 
 
 def _setup_steps(store):
@@ -167,17 +168,12 @@ def join(request, token):
         messages.error(request, "This invitation has ended. Ask the owner for a new one.")
         return redirect("index")
     if request.method == "POST":
-        with transaction.atomic():
-            # Deleted first: of two people opening one link, only one gets in.
-            used, _ = Invitation.objects.filter(pk=invitation.pk).delete()
-            if used:
-                Membership.objects.get_or_create(
-                    store=request.store, user=request.user, defaults={"role": invitation.role}
-                )
-        if used:
-            messages.success(request, f"Welcome to {request.store.name}.")
-            return redirect("staff_home")
-        return redirect("index")
+        problem = services.accept_invitation(invitation, request.user)
+        if problem:
+            messages.error(request, problem)
+            return redirect("index")
+        messages.success(request, f"Welcome to {request.store.name}.")
+        return redirect("staff_home")
     return render(request, "staff/join.html", {"invitation": invitation})
 
 

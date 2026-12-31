@@ -9,6 +9,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 
+from .addresses import is_office, origin
 from .places import COUNTRIES, CURRENCIES
 from .validators import (
     dark_enough_for_white_text,
@@ -140,7 +141,7 @@ class Store(models.Model):
 
     @property
     def host(self):
-        """The one address customers and search engines should use."""
+        """The one address customers and search engines should use for the shop."""
         if self.has_own_domain_right:
             domain = next((d.name for d in self.domains.all() if d.is_verified), None)
             if domain:
@@ -149,10 +150,12 @@ class Store(models.Model):
 
     @property
     def base_url(self):
-        return f"{settings.MARTSUMMIT_SCHEME}://{self.host}{settings.MARTSUMMIT_PORT}"
+        return origin(self.host)
 
     def url(self, name, *args):
-        return self.base_url + reverse(name, urlconf="martsummit.urls", args=args)
+        """A full address, on whichever of the store's hosts serves that page."""
+        path = reverse(name, urlconf="martsummit.urls", args=args)
+        return origin(self.platform_host if is_office(path) else self.host) + path
 
     @property
     def has_own_domain_right(self):
@@ -257,3 +260,14 @@ class Invitation(models.Model):
     @property
     def role_name(self):
         return Role(self.role).label.split(":")[0]
+
+
+class Attempt(models.Model):
+    """How often something limited was tried. See ``stores.throttle``."""
+
+    key = models.CharField(max_length=80, unique=True)
+    tries = models.PositiveIntegerField(default=0)
+    ends_at = models.DateTimeField(db_index=True)
+
+    def __str__(self):
+        return f"{self.key}: {self.tries}"

@@ -4,7 +4,8 @@ from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
-from stores import throttle
+from stores import services, throttle
+from stores.addresses import is_office
 
 from .forms import ProfileUpdateForm, UserRegisterForm, UserUpdateForm
 
@@ -39,11 +40,12 @@ class LoginView(auth_views.LoginView):
         return super().form_invalid(form)
 
     def form_valid(self, form):
-        if self.request.store and form.get_user().is_superuser:
-            # A store's owner controls its domain, so the platform's keys are not used there.
-            form.add_error(None, "Log in on the MartSummit site and open the store from there.")
-            return super().form_invalid(form)
         throttle.forget("login", self._who()[1])
+        store, user, after = self.request.store, form.get_user(), self.get_success_url()
+        if store and store.host != store.platform_host and not is_office(after):
+            team = user.is_superuser or store.members.filter(user=user).exists()
+            if not team:  # the team stays here, where their work is
+                return redirect(services.entry_link(store, user, after))
         return super().form_valid(form)
 
 

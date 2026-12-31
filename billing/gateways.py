@@ -13,6 +13,7 @@ import json
 import logging
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+from http.client import HTTPException
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -65,7 +66,7 @@ def call(request):
         if error.code != 400:
             log.warning("Payment gateway answered %s", error.code)
             raise GatewayError(f"HTTP {error.code}") from error
-    except OSError as error:
+    except (OSError, HTTPException) as error:
         raise GatewayError("The payment service could not be reached.") from error
     try:
         data = json.loads(body)

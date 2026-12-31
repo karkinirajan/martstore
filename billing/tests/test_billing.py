@@ -1,6 +1,7 @@
 import io
 import json
 from datetime import UTC, datetime, timedelta
+from http.client import IncompleteRead
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 
@@ -12,7 +13,7 @@ from django.utils import timezone
 
 from billing import gateways, services
 from billing.models import Payment
-from stores.models import Plan
+from stores.models import Invitation, Plan
 from stores.tests.helpers import visitor
 
 
@@ -201,7 +202,10 @@ def test_a_cancelled_payment(unpaid, plan, gateway):
     assert services.settle(payment).status == "failed"
 
 
-@pytest.mark.parametrize("problem", [URLError("down"), TimeoutError(), http_error(503, {}), []])
+@pytest.mark.parametrize(
+    "problem",
+    [URLError("down"), TimeoutError(), IncompleteRead(b"{"), http_error(503, {}), []],
+)
 def test_a_gateway_that_is_down_changes_nothing(client, unpaid, plan, gateway, problem):
     payment = paying(unpaid, plan)
     gateway.replies = [problem]
@@ -219,6 +223,25 @@ def test_a_plan_must_fit(client, owner, unpaid, plan, make_product):
     reply = client.post(reverse("pay"), data, follow=True)
     assert "allows 1" in reply.content.decode()
     assert not Payment.objects.exists()
+
+
+def test_people_invited_count_towards_the_plan(unpaid, plan, owner):
+    plan.max_team = 2
+    services.check_fits(unpaid, plan)
+    for name in ("a", "b"):
+        Invitation.objects.create(store=unpaid, email=f"{name}@example.com", role="staff")
+    with pytest.raises(services.PlanTooSmall, match="3 people"):
+        services.check_fits(unpaid, plan)
+
+
+def test_a_reminder_is_sent_again_when_the_mail_server_was_down(unpaid, owner, monkeypatch):
+    unpaid.paid_until = timezone.now() + timedelta(days=2)
+    unpaid.save()
+    with monkeypatch.context() as broken:
+        broken.setattr(services, "send", lambda *a, **k: False)
+        assert services.send_reminders() == 0
+    assert services.send_reminders() == 1
+    assert services.send_reminders() == 0
 
 
 def test_only_offered_choices_are_taken(client, owner, unpaid, plan, settings):

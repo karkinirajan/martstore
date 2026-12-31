@@ -44,6 +44,46 @@ def test_a_verified_domain_replaces_the_platform_address():
     assert (moved.status_code, moved["Location"]) == (301, "http://shop.example.com/about/?a=1")
 
 
+def test_accounts_and_the_office_stay_on_the_platforms_address(clerk, shopper, rice, store):
+    CustomDomain.objects.create(store=store, name="shop.example.com", verified_at=timezone.now())
+    office = "http://testmart.martsummit.test"
+    for path in ("/staff/", "/inventory/", "/users/login/?next=/checkout/", "/users/register/"):
+        moved = at("shop.example.com", path)
+        assert (moved.status_code, moved["Location"]) == (302, office + path)
+    # A form sent to the store's own domain is not read there.
+    data = {"username": "asha", "password": "pw-12345-xyz"}
+    sent = visitor(store).post("/users/login/", data)
+    assert sent.status_code == 302 and "sessionid" not in sent.cookies
+
+    team = Client(headers={"host": "testmart.martsummit.test"})
+    team.force_login(clerk)
+    for path in ("/", "/staff/", rice.get_absolute_url()):
+        assert team.get(path).status_code == 200, path  # works even if the domain is broken
+    # What the login page itself loads is not sent to another site.
+    for path in ("/shop/suggest/?q=rice", "/site.webmanifest"):
+        assert at("testmart.martsummit.test", path).status_code == 200, path
+    assert store.url("staff_orders") == f"{office}/staff/orders/"
+    assert store.url("track") == "http://shop.example.com/orders/track/"
+
+
+def test_a_shopper_comes_back_to_the_stores_domain_logged_in(shopper, rice, store):
+    CustomDomain.objects.create(store=store, name="shop.example.com", verified_at=timezone.now())
+    shop = visitor(store)
+    shop.post(f"/cart/{rice.pk}/", {"quantity": "+1"})
+    office = Client(headers={"host": "testmart.martsummit.test"})
+    page = office.get("/users/login/?next=/orders/")
+    assert "http://shop.example.com" in page["Content-Security-Policy"].partition("form-action")[2]
+    data = {"username": "asha", "password": "pw-12345-xyz"}
+    back = office.post("/users/login/?next=/orders/", data)
+    assert back["Location"].startswith("http://shop.example.com/enter/?token=")
+    link = back["Location"].removeprefix("http://shop.example.com")
+    assert office.get(link)["Location"] == "/users/login/"  # good on the other address only
+    assert shop.get(link)["Location"] == "/orders/"
+    assert shop.get("/orders/").status_code == 200
+    assert rice.name in shop.get("/cart/").content.decode()
+    assert "/users/login/" in visitor(store).get(link)["Location"]
+
+
 def test_a_domain_is_not_used_on_a_plan_without_it(small_plan):
     shop = other_store(
         is_complimentary=False, plan=small_plan, paid_until=timezone.now() + timedelta(days=9)
@@ -84,7 +124,7 @@ def test_caddy_gets_certificates_for_known_names_only():
         ("martsummit.test", 200),
         ("www.martsummit.test", 200),
         ("othermart.martsummit.test", 200),
-        ("testserver", 200),
+        ("testmart.martsummit.test", 200),
         ("nobody.martsummit.test", 404),
         ("evil.example", 404),
         ("", 404),
@@ -107,9 +147,10 @@ def test_admin_is_for_superusers_on_the_platform_only(platform, admin_user, owne
     assert platform.get("/admin/platform_site/enquiry/").status_code == 200
 
 
-def test_security_headers(client, settings):
+def test_security_headers(client, store, settings):
     policy = client.get("/")["Content-Security-Policy"]
     assert "script-src 'self';" in policy and "frame-ancestors 'none'" in policy
     settings.SECURE_HSTS_SECONDS = 100
-    secure = client.get("/", secure=True)
+    CustomDomain.objects.create(store=store, name="shop.example.com", verified_at=timezone.now())
+    secure = visitor(store).get("/", secure=True)
     assert "includeSubDomains" not in secure["Strict-Transport-Security"]

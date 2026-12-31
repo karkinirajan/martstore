@@ -11,6 +11,9 @@ https:// {
 		on_demand
 	}
 	encode zstd gzip
+	request_body {
+		max_size 10MB
+	}
 
 	# For this server only.
 	handle /internal/* {

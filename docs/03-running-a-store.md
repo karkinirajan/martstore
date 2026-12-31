@@ -27,11 +27,13 @@ Under **Orders**, press the button for the next step. Cancelling returns the sto
 
 ## Team
 
-An owner invites people by email under **Team**. An invitation works once, for seven days. Every store keeps at least one owner.
+An owner invites people by email under **Team**. An invitation works once, for seven days, and counts towards your plan's team limit. Inviting someone who is already in the team can raise their role. Every store keeps at least one owner.
 
 ## Your own domain
 
-If your plan includes it, add the domain under **Domain**, create the two DNS records shown there and press **Check the records**. The old address then sends visitors to the new one.
+If your plan includes it, add the domain under **Domain**, create the two DNS records shown there and press **Check the records**. Both records must work before the domain is used. Customers then go to the new address, and log in on the old one. You and your team keep working at the old one.
+
+Renew the domain on time. If you give it up, remove it under **Domain** first, or customers will still be sent there.
 
 ## Plans
 

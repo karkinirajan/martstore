@@ -27,8 +27,9 @@ def test_product_page_metadata(client, make_product):
         "Departments",
         "Rice & Dal",
     ]
-    assert f'<link rel="canonical" href="http://testserver{rice.get_absolute_url()}">' in page
-    assert '<meta property="og:image" content="http://testserver/static/' in page
+    address = f"http://testmart.martsummit.test{rice.get_absolute_url()}"
+    assert f'<link rel="canonical" href="{address}">' in page
+    assert '<meta property="og:image" content="http://testmart.martsummit.test/static/' in page
     assert "| Test Mart</title>" in page and "noindex" not in page
 
 
@@ -58,7 +59,7 @@ def test_later_pages_keep_their_own_canonical(client, make_product):
     for n in range(60):
         make_product(name=f"Rice {n}")
     page = client.get("/shop/?page=2").content.decode()
-    assert '<link rel="canonical" href="http://testserver/shop/?page=2">' in page
+    assert '<link rel="canonical" href="http://testmart.martsummit.test/shop/?page=2">' in page
     assert ", page 2 | Test Mart</title>" in page
 
 
@@ -71,12 +72,13 @@ def test_robots_and_sitemaps(client, rice, make_product):
     make_product(name="Cheap Rice", mrp=900)
     make_product(name="Hidden Rice", is_active=False)
     robots = client.get("/robots.txt").content.decode()
-    assert "Sitemap: http://testserver/sitemap.xml" in robots and "Disallow: /staff/" in robots
+    assert "Sitemap: http://testmart.martsummit.test/sitemap.xml" in robots
+    assert "Disallow: /staff/" in robots
     index = client.get("/sitemap.xml").content.decode()
-    sections = re.findall(r"<loc>http://testserver(/sitemap-\w+\.xml)</loc>", index)
+    sections = re.findall(r"<loc>http://testmart.martsummit.test(/sitemap-\w+\.xml)</loc>", index)
     assert len(sections) == 4
     listed = "".join(client.get(section).content.decode() for section in sections)
-    locations = re.findall(r"<loc>http://testserver(.*?)</loc>", listed)
+    locations = re.findall(r"<loc>http://testmart.martsummit.test(.*?)</loc>", listed)
     assert rice.get_absolute_url() in locations and rice.category.get_absolute_url() in locations
     assert "hidden" not in listed.lower()
     for path in locations:
