@@ -1,0 +1,10 @@
+{% extends "emails/_layout.html" %}
+{% load store %}
+{% block colour %}{{ store.brand_colour }}{% endblock %}
+{% block sender %}{{ store.name }}{% endblock %}
+{% block content %}
+<p>New order <b>{{ order.number }}</b> from {{ order.name }}, {{ order.phone }}.</p>
+{% include "emails/_order_lines.html" %}
+{% if order.notes %}<p>Notes: {{ order.notes }}</p>{% endif %}
+<p><a href="{{ staff_url }}" style="display:inline-block;padding:12px 20px;background:#1a2456;color:#ffffff;text-decoration:none;font-weight:bold">Open orders</a></p>
+{% endblock %}

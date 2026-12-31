@@ -1,6 +1,8 @@
 from django import forms
 
-from .models import Category, Product, Review
+from stores.forms import StoreModelForm
+
+from .models import Brand, Category, Product, Review
 
 
 class CategoryChoiceField(forms.ModelChoiceField):
@@ -8,8 +10,8 @@ class CategoryChoiceField(forms.ModelChoiceField):
         return f"{category.department.aisle}. {category.department}: {category}"
 
 
-class ProductForm(forms.ModelForm):
-    category = CategoryChoiceField(queryset=Category.objects.select_related("department"))
+class ProductForm(StoreModelForm):
+    category = CategoryChoiceField(queryset=Category.objects.none())
 
     class Meta:
         model = Product
@@ -39,6 +41,11 @@ class ProductForm(forms.ModelForm):
             "location": forms.TextInput(attrs={"placeholder": "Aisle, shelf or zone"}),
             "action": forms.TextInput(attrs={"placeholder": "Restock, audit, dispatch"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["category"].queryset = Category.objects.select_related("department")
+        self.fields["brand"].queryset = Brand.objects.all()
 
     def clean_quantity(self):
         quantity = self.cleaned_data["quantity"]

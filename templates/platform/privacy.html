@@ -1,0 +1,22 @@
+{% extends "platform/base.html" %}
+{# A working draft that describes what the software stores. Have a lawyer review it before launch. #}
+{% block content %}
+<div class="wrap--narrow prose">
+    <h1>Privacy</h1>
+    <p>This notice covers MartSummit and the stores that run on it.</p>
+    <h2>What we store</h2>
+    <ul>
+        <li><b>Accounts:</b> user name, email, a scrambled form of your password, and a name or picture if you add them. One account works in every MartSummit store.</li>
+        <li><b>Orders:</b> name, phone, address, email if given, and what was bought, so the store can deliver.</li>
+        <li><b>Stores:</b> the details an owner enters, and a record of each payment for a plan. We never see wallet passwords or PINs.</li>
+        <li><b>Messages</b> sent from our contact page.</li>
+        <li><b>Network addresses:</b> kept for up to an hour to limit repeated tries, and in server logs.</li>
+    </ul>
+    <h2>Who can see it</h2>
+    <p>An order can be seen by that store’s team and by the few people who run MartSummit, and by no other store. eSewa and Khalti handle payments for plans under their own terms. We do not sell personal data.</p>
+    <h2>Cookies</h2>
+    <p>We use two: one keeps you logged in and remembers your cart, the other protects forms. There are no advertising or tracking cookies.</p>
+    <h2>Your choices</h2>
+    <p>You can change your details on your profile page. To get a copy of your data or have it deleted, <a href="{% url 'contact' %}">contact us</a>. For an order, you can also ask the store.</p>
+</div>
+{% endblock %}

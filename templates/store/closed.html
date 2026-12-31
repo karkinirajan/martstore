@@ -1,0 +1,11 @@
+{% extends "skeleton.html" %}
+{% block title %}Closed for now{% endblock %}
+{% block content %}
+<div class="wrap">
+    <section class="panel">
+        <h1>{{ store.name }} is not open online</h1>
+        <p>The shop will be back at this address when it opens.{% if store.phone %} You can call on <a href="tel:{{ store.phone|cut:' ' }}">{{ store.phone }}</a>.{% endif %}</p>
+        <div class="panel-links">{% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linklike">Log out</button></form>{% else %}<a href="{% url 'login' %}">Log in to manage this store</a>{% endif %}</div>
+    </section>
+</div>
+{% endblock %}

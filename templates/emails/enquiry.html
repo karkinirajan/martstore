@@ -1,0 +1,5 @@
+{% extends "emails/_layout.html" %}
+{% load store %}
+{% block content %}
+<p>{{ enquiry.name }}, {{ enquiry.email }}{% if enquiry.phone %}, {{ enquiry.phone }}{% endif %}</p>{{ enquiry.message|linebreaks }}
+{% endblock %}

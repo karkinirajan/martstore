@@ -1,0 +1,7 @@
+{% extends "emails/_layout.html" %}
+{% load store %}
+{% block content %}
+<p>You are invited to work in <b>{{ store.name }}</b> as {{ invitation.role_name|lower }}.</p>
+<p><a href="{{ url }}" style="display:inline-block;padding:12px 20px;background:#1a2456;color:#ffffff;text-decoration:none;font-weight:bold">Join the team</a></p>
+<p>The link works once, for 7 days. If you were not expecting it, ignore this email.</p>
+{% endblock %}

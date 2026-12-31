@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load store humanize %}
+{% block title %}Billing{% endblock %}
+{% block content %}
+<div class="wrap">
+    {% include "staff/_nav.html" %}
+    <h1>Billing</h1>
+    <p class="mt-2">{% if store.is_complimentary %}This store is free of charge, with no limits.{% elif store.is_overdue %}Your {{ store.plan }} plan ended on {{ store.paid_until|date:"j F Y" }}. {% if store.is_live %}Pay now to keep your store open.{% else %}Your store is closed to customers until you pay.{% endif %}{% elif store.plan %}You are on the {{ store.plan }} plan, paid until {{ store.paid_until|date:"j F Y" }}. Paying early adds to that date.{% else %}Your store opens to customers as soon as you pay for a plan.{% endif %}</p>
+    <p>You have {{ product_count|intcomma }} product{{ product_count|pluralize }} and a team of {{ team_count }}.</p>
+    {% if not store.is_complimentary %}
+    {% if not gateways %}<div class="alert alert-info">Online payment is not switched on yet.{% if support_email %} Write to <a href="mailto:{{ support_email }}">{{ support_email }}</a> to pay another way.{% endif %}</div>{% endif %}
+    <ul class="plans">{% for plan in plans %}<li class="plan">{% include "platform/_plan.html" %}
+        {% if gateways %}<form method="post" action="{% url 'pay' %}" data-once>{% csrf_token %}<input type="hidden" name="plan" value="{{ plan.slug }}">
+            <label class="form-label" for="period-{{ plan.pk }}">Pay for</label>
+            <select class="form-select mb-3" id="period-{{ plan.pk }}" name="period"><option value="month">1 month, {{ plan.monthly_price|money:"NPR" }}</option><option value="year">1 year, {{ plan.yearly_price|money:"NPR" }}</option></select>
+            <div class="d-grid gap-2">{% for key, label in gateways %}<button class="btn {% if forloop.first %}btn-brand{% else %}btn-plain{% endif %}" name="gateway" value="{{ key }}">Pay with {{ label }}</button>{% endfor %}</div></form>{% endif %}
+    </div></li>{% endfor %}</ul>
+    {% endif %}
+    {% if payments %}
+    <section class="bay"><h2 class="mb-2">Payments</h2><div class="scroll-x"><table class="plain-table"><thead><tr><th>Date</th><th>Plan</th><th>Paid by</th><th class="num">Amount</th><th>Status</th><th>Covers until</th></tr></thead><tbody>
+    {% for payment in payments %}<tr><td>{{ payment.created_at|date:"j M Y" }}</td><td>{{ payment.plan }}, {{ payment.get_period_display }}</td><td>{{ payment.get_gateway_display }}</td><td class="num">{{ payment.amount|money:"NPR" }}</td><td>{{ payment.get_status_display }}</td><td>{{ payment.covers_until|date:"j M Y" }}</td></tr>{% endfor %}
+    </tbody></table></div></section>
+    {% endif %}
+</div>
+{% endblock %}

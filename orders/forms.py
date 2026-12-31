@@ -4,6 +4,8 @@ from datetime import timedelta
 from django import forms
 from django.utils import timezone
 
+from stores.scoping import current_store
+
 from .models import Branch, DeliveryArea, Order
 
 DAYS_AHEAD = 7
@@ -12,8 +14,14 @@ SLOT_CLOSES = {Order.Slot.MORNING: 7, Order.Slot.AFTERNOON: 12, Order.Slot.EVENI
 
 
 def clean_phone_number(text):
-    """A Nepali mobile or landline number as bare digits, without the +977 prefix."""
+    """The number as bare digits. In Nepal it is also checked and loses the +977 prefix."""
     digits = re.sub(r"[\s\-()]", "", text)
+    store = current_store()
+    if store and store.country != "NP":
+        digits = digits.removeprefix("+")
+        if not re.fullmatch(r"\d{6,15}", digits):
+            raise forms.ValidationError("Enter a phone number with 6 to 15 digits.")
+        return digits
     digits = re.sub(r"^(\+?977)(?=\d{8,10}$)", "", digits)
     if not re.fullmatch(r"9[678]\d{8}|0\d{7,9}", digits):
         raise forms.ValidationError("Enter a 10-digit mobile number, such as 98XXXXXXXX.")

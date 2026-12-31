@@ -1,0 +1,12 @@
+{% load store %}{% autoescape off %}Hello {{ order.name }},
+
+We have your order {{ order.number }}.
+
+{% include "emails/_order_lines.txt" %}
+
+Track it with the order number and your mobile number: {{ track_url }}
+You can cancel until it is packed.{% if store.phone %}
+Questions? Call {{ store.phone }}.{% endif %}
+
+{{ store.name }}
+{% endautoescape %}

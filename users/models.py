@@ -4,10 +4,14 @@ from django.contrib.auth.models import User
 from django.db import models
 from PIL import Image
 
+from stores.validators import reasonable_image
+
 
 class profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    image = models.ImageField(default="default.png", upload_to="profile_pics")
+    image = models.ImageField(
+        default="default.png", upload_to="profile_pics", validators=[reasonable_image]
+    )
 
     def __str__(self):
         return f"{self.user.username} Profile"

@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% load store %}
-{% block title %}Stores and delivery areas{% endblock %}
+{% block title %}Branches and delivery areas{% endblock %}
 {% block content %}
 <div class="wrap">
-    <h1>Stores and delivery areas</h1>
-    <section class="bay" style="margin-top: 1.75rem"><h2 class="mb-2">Stores</h2>
-        <div class="scroll-x"><table class="plain-table"><thead><tr><th>Store</th><th>Address</th><th>Open</th>{% if has_phones %}<th>Phone</th>{% endif %}</tr></thead><tbody>
-        {% for branch in branches %}<tr><th scope="row">{{ branch.name }}</th><td>{{ branch.address }}, {{ branch.city }}</td><td>{{ branch.hours }}</td>{% if has_phones %}<td>{{ branch.phone }}</td>{% endif %}</tr>{% empty %}<tr><td colspan="4">No stores listed yet.</td></tr>{% endfor %}
+    <h1>Branches and delivery areas</h1>
+    <section class="bay" style="margin-top: 1.75rem"><h2 class="mb-2">Branches</h2>
+        <div class="scroll-x"><table class="plain-table"><thead><tr><th>Branch</th><th>Address</th><th>Open</th>{% if has_phones %}<th>Phone</th>{% endif %}</tr></thead><tbody>
+        {% for branch in branches %}<tr><th scope="row">{{ branch.name }}</th><td>{{ branch.address }}, {{ branch.city }}</td><td>{{ branch.hours }}</td>{% if has_phones %}<td>{{ branch.phone }}</td>{% endif %}</tr>{% empty %}<tr><td colspan="4">No branches listed yet.</td></tr>{% endfor %}
         </tbody></table></div>
     </section>
     <section class="bay"><h2 class="mb-2">Home delivery</h2>
         <div class="scroll-x"><table class="plain-table"><thead><tr><th>Area</th><th class="num">Delivery fee</th><th class="num">Free from</th></tr></thead><tbody>
-        {% for area in areas %}<tr><th scope="row">{{ area.name }}</th><td class="num">{{ area.fee|rupees }}</td><td class="num">{% if area.free_over is not None %}{{ area.free_over|rupees }}{% else %}Not offered{% endif %}</td></tr>{% empty %}<tr><td colspan="3">No delivery areas yet.</td></tr>{% endfor %}
+        {% for area in areas %}<tr><th scope="row">{{ area.name }}</th><td class="num">{{ area.fee|money }}</td><td class="num">{% if area.free_over is not None %}{{ area.free_over|money }}{% else %}Not offered{% endif %}</td></tr>{% empty %}<tr><td colspan="3">No delivery areas yet.</td></tr>{% endfor %}
         </tbody></table></div>
-        <p class="mt-3">Choose a morning, afternoon or evening slot up to seven days ahead. If your area is not listed, you can still collect from a store.</p>
+        <p class="mt-3">Choose a morning, afternoon or evening slot up to seven days ahead. If your area is not listed, you can still collect from a branch.</p>
     </section>
 </div>
 {% endblock %}

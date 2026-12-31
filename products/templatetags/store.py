@@ -1,9 +1,10 @@
-from decimal import Decimal
-
 from django import template
 from django.templatetags.static import static
 from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
+
+from stores.places import format_money
+from stores.scoping import current_store
 
 register = template.Library()
 
@@ -53,18 +54,10 @@ LABELS = {
 
 
 @register.filter
-def rupees(amount):
-    """``1234567.5`` becomes ``Rs. 12,34,567.50`` (Nepali grouping; paisa only when present)."""
-    amount = Decimal(amount or 0).quantize(Decimal("0.01"))
-    sign = "-" if amount < 0 else ""
-    whole, paisa = f"{abs(amount):.2f}".split(".")
-    head, tail = whole[:-3], whole[-3:]
-    groups = []
-    while head:
-        groups.insert(0, head[-2:])
-        head = head[:-2]
-    text = ",".join([*groups, tail])
-    return f"Rs. {sign}{text}" + (f".{paisa}" if paisa != "00" else "")
+def money(amount, currency=None):
+    """The amount in ``currency``, else in the current store's."""
+    store = current_store()
+    return format_money(amount, currency or (store.currency if store else "NPR"))
 
 
 def _label_lines(product):
@@ -104,7 +97,11 @@ def art(item):
 def pack(product):
     """The product photo if staff uploaded one, else its drawing with a printed label."""
     if product.image:
-        return format_html('<img class="art" src="{}" alt="" loading="lazy">', product.image.url)
+        return format_html(
+            '<img class="art" src="{}" alt="{}" loading="lazy" decoding="async">',
+            product.image.url,
+            f"{product.name}, {product.unit_size}".rstrip(", "),
+        )
     if product.art not in LABELS:
         return _drawing(product)
     x, y, width = LABELS[product.art]

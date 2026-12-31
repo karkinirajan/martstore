@@ -1,7 +1,7 @@
 [project]
-name = "martstore"
-version = "0.1.0"
-description = "MartStore: an online supermarket for Nepal, with inventory and order management"
+name = "martsummit"
+version = "0.2.0"
+description = "MartSummit: online stores for marts, each with its own address, products, orders and team"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -13,15 +13,16 @@ dependencies = [
     "gunicorn>=22.0",
     "psycopg[binary]>=3.3,<4",
     "whitenoise>=6.8",
+    "dnspython>=2.7",
 ]
 
 [dependency-groups]
 dev = ["pytest>=8", "pytest-django>=4.9", "ruff>=0.8"]
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "martstore.settings_test"
+DJANGO_SETTINGS_MODULE = "martsummit.settings_test"
 pythonpath = ["."]
-python_files = ["tests.py", "test_*.py", "tests/test_*.py"]
+python_files = ["test_*.py"]
 
 [tool.ruff]
 line-length = 100

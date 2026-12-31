@@ -8,10 +8,12 @@ from django.db import transaction
 from django.db.models import F
 
 from products.models import Product
+from products.templatetags.store import money
 
+from . import emails
 from .models import Coupon, Order, OrderEvent, OrderItem, PointsEntry
 
-RUPEES_PER_POINT_EARNED = 100
+SPEND_PER_POINT_EARNED = 100
 
 
 class CheckoutError(Exception):
@@ -36,7 +38,7 @@ class Quote:
 
     @property
     def points_to_earn(self):
-        return int(self.goods_due // RUPEES_PER_POINT_EARNED)
+        return int(self.goods_due // SPEND_PER_POINT_EARNED)
 
 
 def find_coupon(code, goods_total):
@@ -46,12 +48,12 @@ def find_coupon(code, goods_total):
         return None, "That code is not valid or has ended."
     if goods_total < coupon.min_spend:
         short = coupon.min_spend - goods_total
-        return None, f"Add Rs. {short:,.0f} more to use {coupon.code}."
+        return None, f"Add {money(short)} more to use {coupon.code}."
     return coupon, None
 
 
 def quote(goods_total, coupon_code="", points_balance=0, area=None):
-    """Price a basket. Points are worth Rs. 1 each and never pay for delivery."""
+    """Price a basket. A point is worth 1 unit of the store's currency; none pay for delivery."""
     discount, used_code = Decimal(0), ""
     if coupon_code:
         coupon, _ = find_coupon(coupon_code, goods_total)
@@ -137,6 +139,7 @@ def place_order(cart, order, *, user=None, use_points=False, expected_goods_tota
         PointsEntry.objects.create(
             user=user, order=order, points=-price.points_used, reason="Used at checkout"
         )
+    transaction.on_commit(lambda: emails.order_placed(order))
     return order
 
 
@@ -155,7 +158,7 @@ def advance(order, to_status, by=None):
     if order.next_status != to_status or not _move(order, to_status, by):
         return False
     if to_status == Order.Status.COMPLETED and order.user_id:
-        earned = int((order.total - order.delivery_fee) // RUPEES_PER_POINT_EARNED)
+        earned = int((order.total - order.delivery_fee) // SPEND_PER_POINT_EARNED)
         if earned:
             PointsEntry.objects.create(
                 user_id=order.user_id, order=order, points=earned, reason="Earned on your order"

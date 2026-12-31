@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% load store %}
+{% block title %}Pay with eSewa{% endblock %}
+{% block content %}
+<div class="wrap"><section class="panel"><h1>Continue to eSewa</h1><p>{{ payment.plan }}, {{ payment.get_period_display }}: <b>{{ payment.amount|money:"NPR" }}</b></p>
+    <form method="post" action="{{ action }}" data-send-now>{% for name, value in fields.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}<button class="btn btn-brand btn-lg">Go to eSewa</button></form>
+</section></div>
+{% endblock %}

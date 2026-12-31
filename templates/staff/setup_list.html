@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ screen.title }}{% endblock %}
+{% block content %}
+<div class="wrap">
+    {% include "staff/_nav.html" %}
+    <nav aria-label="Lists"><ul class="chips mt-0 mb-3">{% for key, title in screens %}<li><a class="chip" href="{% url 'setup_list' key %}" {% if key == kind %}aria-current="page"{% endif %}>{{ title }}</a></li>{% endfor %}</ul></nav>
+    <div class="bay-head"><h1>{{ screen.title }}</h1><a class="btn btn-brand" href="{% url 'setup_add' kind %}">Add {{ screen.one }}</a></div>
+    {% if screen.note %}<p>{{ screen.note }}</p>{% endif %}
+    <div class="scroll-x"><table class="plain-table"><thead><tr>{% for head in heads %}<th>{{ head|capfirst }}</th>{% endfor %}<th>Change</th></tr></thead><tbody>
+    {% for row, cells in table %}<tr>{% for cell in cells %}<td>{% if cell is True %}Yes{% elif cell is False %}No{% else %}{{ cell|default_if_none:"" }}{% endif %}</td>{% endfor %}
+        <td><div class="hero-actions"><a class="btn btn-plain" href="{% url 'setup_edit' kind row.pk %}" aria-label="Edit {{ row }}">Edit</a><form method="post" action="{% url 'setup_delete' kind row.pk %}" data-confirm="Delete {{ row }}?">{% csrf_token %}<button class="btn btn-plain" aria-label="Delete {{ row }}">Delete</button></form></div></td></tr>
+    {% empty %}<tr><td colspan="6">Nothing here yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

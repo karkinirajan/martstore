@@ -1,0 +1,1 @@
+<a class="{% if store.logo %}logo-image{% else %}logo{% endif %}" href="{% url 'index' %}">{% if store.logo %}<img src="{{ store.logo.url }}" alt="{{ store.name }}">{% else %}{{ store.name }}{% endif %}</a>

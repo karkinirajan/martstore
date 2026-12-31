@@ -1,0 +1,25 @@
+{% extends "skeleton.html" %}
+{% load static %}
+{% block header %}
+{% with here=request.resolver_match.url_name %}
+<header class="platform-head"><div class="wrap">
+    <a href="{% url 'home' %}"><img src="{% static 'brand/martsummit.svg' %}" alt="MartSummit" width="216" height="44"></a>
+    <nav aria-label="Main">
+        <a href="{% url 'features' %}" {% if here == 'features' %}aria-current="page"{% endif %}>Features</a>
+        <a href="{% url 'pricing' %}" {% if here == 'pricing' %}aria-current="page"{% endif %}>Pricing</a>
+        <a href="{% url 'help' %}" {% if here == 'help' %}aria-current="page"{% endif %}>Help</a>
+        {% if user.is_authenticated %}<a href="{% url 'my_stores' %}" {% if here == 'my_stores' %}aria-current="page"{% endif %}>Your stores</a>{% else %}<a href="{% url 'login' %}">Log in</a>{% endif %}
+        <a class="btn btn-brand" href="{% url 'start' %}">Open a store</a>
+    </nav>
+</div></header>
+{% endwith %}
+{% endblock %}
+{% block footer %}
+<footer class="footer"><div class="wrap"><div class="cols">
+    <div><img src="{% static 'brand/martsummit-on-dark.svg' %}" alt="MartSummit" width="196" height="40" loading="lazy"><p class="mt-3">Online stores for marts in Nepal and beyond.</p>
+        <address>{{ platform_address }}{% if support_phone %}<br><a href="tel:{{ support_phone|cut:' ' }}">{{ support_phone }}</a>{% endif %}{% if support_email %}<br><a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %}</address></div>
+    <div><h2>MartSummit</h2><ul><li><a href="{% url 'features' %}">Features</a></li><li><a href="{% url 'pricing' %}">Pricing</a></li><li><a href="{% url 'start' %}">Open a store</a></li></ul></div>
+    <div><h2>Help</h2><ul><li><a href="{% url 'help' %}">Questions and answers</a></li><li><a href="{% url 'contact' %}">Contact us</a></li></ul></div>
+    <div><h2>Legal</h2><ul><li><a href="{% url 'terms' %}">Terms of service</a></li><li><a href="{% url 'privacy' %}">Privacy</a></li></ul></div>
+</div></div></footer>
+{% endblock %}

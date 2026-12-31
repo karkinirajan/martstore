@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load store humanize %}
-{% block title %}Inventory{% endblock %}
+{% block title %}Products{% endblock %}
 {% block content %}
 <div class="wrap">
     {% include "staff/_nav.html" %}
-    <div class="bay-head"><h1>Inventory</h1>{% if user.is_superuser %}<a class="btn btn-brand" href="{% url 'product_add' %}">Add product</a>{% endif %}</div>
+    <div class="bay-head"><h1>Products</h1>{% if is_manager %}<div class="hero-actions"><a class="btn btn-plain" href="{% url 'export_products' %}">Download CSV</a><a class="btn btn-plain" href="{% url 'import_products' %}">Upload CSV</a><a class="btn btn-brand" href="{% url 'product_add' %}">Add product</a></div>{% endif %}</div>
     <dl class="figures">
         <div><dt>Products</dt><dd>{{ product_count|intcomma }}</dd></div><div><dt>Units in stock</dt><dd>{{ total_units|intcomma }}</dd></div>
         <div><dt>Low stock</dt><dd><a href="?view=low">{{ low_count }}</a></dd></div><div><dt>Out of stock</dt><dd><a href="?view=out">{{ out_count }}</a></dd></div>
@@ -16,14 +16,14 @@
         <button class="btn btn-plain">Show</button>
     </form>
     <p>{{ page.paginator.count|intcomma }} matching</p>
-    <div class="scroll-x"><table class="plain-table staff-table"><thead><tr><th><span class="visually-hidden">Picture</span></th><th>Product</th><th>SKU</th><th class="num">Price</th><th class="num">Stock</th><th>Location</th><th>Last stock action</th>{% if user.is_superuser %}<th>Change</th>{% endif %}</tr></thead><tbody>
+    <div class="scroll-x"><table class="plain-table staff-table"><thead><tr><th><span class="visually-hidden">Picture</span></th><th>Product</th><th>SKU</th><th class="num">Price</th><th class="num">Stock</th><th>Location</th><th>Last stock action</th>{% if is_manager %}<th>Change</th>{% endif %}</tr></thead><tbody>
     {% for product in products %}<tr>
         <td><div class="thumb">{% pack product %}</div></td>
         <th scope="row">{{ product.name }}<br><span class="muted fw-normal">{{ product.unit_size }}{% if not product.is_active or not product.price or not product.category %} (not on sale){% endif %}</span></th>
-        <td>{{ product.p_sku }}</td><td class="num">{{ product.price|rupees }}</td>
+        <td>{{ product.p_sku }}</td><td class="num">{{ product.price|money }}</td>
         <td class="num"><span class="{% if not product.in_stock %}stock stock--out{% elif product.is_low %}stock stock--low{% endif %}">{{ product.quantity }}</span></td>
         <td>{{ product.location }}</td><td>{{ product.action }}</td>
-        {% if user.is_superuser %}<td><div class="actions"><a class="btn btn-plain" href="{% url 'product_edit' product.pk %}" aria-label="Edit {{ product.name }}">Edit</a><form method="post" action="{% url 'product_delete' product.pk %}" data-confirm="Delete {{ product.name }}?">{% csrf_token %}<button class="btn btn-plain" aria-label="Delete {{ product.name }}">Delete</button></form></div></td>{% endif %}
+        {% if is_manager %}<td><div class="actions"><a class="btn btn-plain" href="{% url 'product_edit' product.pk %}" aria-label="Edit {{ product.name }}">Edit</a><form method="post" action="{% url 'product_delete' product.pk %}" data-confirm="Delete {{ product.name }}?">{% csrf_token %}<button class="btn btn-plain" aria-label="Delete {{ product.name }}">Delete</button></form></div></td>{% endif %}
     </tr>{% empty %}<tr><td colspan="8">No products match.</td></tr>{% endfor %}
     </tbody></table></div>
     {% include "partials/pages.html" %}

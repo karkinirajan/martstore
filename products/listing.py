@@ -49,7 +49,7 @@ class Listing:
         return self.page.paginator.get_elided_page_range(self.page.number, on_each_side=1)
 
 
-def _rupees(text):
+def _price(text):
     try:
         amount = Decimal(text)
     except InvalidOperation:
@@ -71,7 +71,7 @@ def build(params, products, text=""):
     # Keep a ticked brand visible even when it is outside the top ones.
     brands += Brand.objects.filter(slug__in=chosen).exclude(pk__in=[b.pk for b in brands])
 
-    low, high = _rupees(params.get("min", "")), _rupees(params.get("max", ""))
+    low, high = _price(params.get("min", "")), _price(params.get("max", ""))
     offers_only, in_stock_only = params.get("offer") == "1", params.get("stock") == "1"
     if chosen:
         products = products.filter(brand__slug__in=chosen)

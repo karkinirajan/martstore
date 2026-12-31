@@ -2,7 +2,7 @@
 <header>
     <div class="masthead">
         <div class="wrap masthead-row">
-            <a class="logo" href="{% url 'index' %}">MartStore</a>
+            {% include "partials/logo.html" %}
             <div class="search" role="search">
                 <form action="{% url 'search' %}">
                     <input type="search" name="q" value="{{ search_text }}" placeholder="Search chamal, chiya, soap…" aria-label="Search products" autocomplete="off">
@@ -41,7 +41,7 @@
                 {% for aisle in aisles|slice:":5" %}<a href="{{ aisle.get_absolute_url }}" {% if department.pk == aisle.pk %}aria-current="page"{% endif %}>{{ aisle.name }}</a>{% endfor %}
             </nav>
             <nav class="aislebar-end" aria-label="Help">
-                {% if user.is_staff %}<a href="{% url 'staff_orders' %}">Staff</a>{% endif %}
+                {% if is_team %}<a href="{% url 'staff_home' %}">Manage store</a>{% endif %}
                 <a href="{% url 'track' %}">Track order</a>
             </nav>
         </div>

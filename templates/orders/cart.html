@@ -12,24 +12,24 @@
                 <div class="thumb">{% pack product %}</div>
                 <div>
                     <h2 class="item-name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h2>
-                    <p class="muted">{{ product.unit_size }}, {{ product.price|rupees }} each</p>
+                    <p class="muted">{{ product.unit_size }}, {{ product.price|money }} each</p>
                     {% if line.is_short %}<p class="field-error">{% if product.in_stock %}Only {{ product.quantity }} left. Lower the quantity to continue.{% else %}Out of stock. Remove it to continue.{% endif %}</p>{% endif %}
                     <form method="post" action="{% url 'cart_set' product.pk %}">{% csrf_token %}<button class="linklike" name="quantity" value="0" aria-label="Remove {{ product.name }}">Remove</button></form>
                 </div>
                 {% include "partials/adder.html" with plain=True %}
-                <div class="total">{{ line.total|rupees }}</div>
+                <div class="total">{{ line.total|money }}</div>
             </div>
             {% endwith %}{% endfor %}
         </div>
         <aside class="bill" aria-label="Bill">
             <h2>Bill</h2>
             <dl>
-                <dt>Goods</dt><dd>{{ quote.goods_total|rupees }}</dd>
-                {% if quote.coupon_discount %}<dt>Coupon {{ quote.coupon_code }}</dt><dd class="off">-{{ quote.coupon_discount|rupees }}</dd>{% endif %}
+                <dt>Goods</dt><dd>{{ quote.goods_total|money }}</dd>
+                {% if quote.coupon_discount %}<dt>Coupon {{ quote.coupon_code }}</dt><dd class="off">-{{ quote.coupon_discount|money }}</dd>{% endif %}
                 <dt>Delivery</dt><dd>At checkout</dd>
-                <dt class="grand">Total</dt><dd class="grand">{{ quote.total|rupees }}</dd>
+                <dt class="grand">Total</dt><dd class="grand">{{ quote.total|money }}</dd>
             </dl>
-            {% if cart.saving %}<p class="off">Offers save you {{ cart.saving|rupees }} on this shop.</p>{% endif %}
+            {% if cart.saving %}<p class="off">Offers save you {{ cart.saving|money }} on this shop.</p>{% endif %}
             <a class="btn btn-brand btn-lg {% if cart.has_shortage %}disabled{% endif %}" {% if cart.has_shortage %}aria-disabled="true"{% else %}href="{% url 'checkout' %}"{% endif %}>Go to checkout</a>
             <form class="code" method="post" action="{% url 'coupon' %}">{% csrf_token %}
                 {% if cart.coupon_code %}

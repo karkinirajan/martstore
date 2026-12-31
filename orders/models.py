@@ -8,6 +8,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.crypto import get_random_string
 
+from stores.scoping import StoreOwned
+
 # No 0/O or 1/I, so an order number can be read out over the phone.
 NUMBER_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 
@@ -16,8 +18,8 @@ def new_order_number():
     return "MS" + get_random_string(8, NUMBER_ALPHABET)
 
 
-class Branch(models.Model):
-    name = models.CharField(max_length=80, unique=True)
+class Branch(StoreOwned):
+    name = models.CharField(max_length=80)
     address = models.CharField(max_length=160)
     city = models.CharField(max_length=60)
     hours = models.CharField(max_length=80)
@@ -27,13 +29,16 @@ class Branch(models.Model):
     class Meta:
         ordering = ["city", "name"]
         verbose_name_plural = "branches"
+        constraints = [
+            models.UniqueConstraint(fields=["store", "name"], name="branch_name_per_store")
+        ]
 
     def __str__(self):
         return f"{self.name}, {self.city}"
 
 
-class DeliveryArea(models.Model):
-    name = models.CharField(max_length=80, unique=True)
+class DeliveryArea(StoreOwned):
+    name = models.CharField(max_length=80)
     fee = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(0)])
     free_over = models.DecimalField(
         max_digits=10,
@@ -47,6 +52,9 @@ class DeliveryArea(models.Model):
 
     class Meta:
         ordering = ["fee", "name"]
+        constraints = [
+            models.UniqueConstraint(fields=["store", "name"], name="area_name_per_store")
+        ]
 
     def __str__(self):
         return self.name
@@ -57,12 +65,12 @@ class DeliveryArea(models.Model):
         return self.fee
 
 
-class Coupon(models.Model):
+class Coupon(StoreOwned):
     class Kind(models.TextChoices):
         PERCENT = "percent", "Percent off"
-        FLAT = "flat", "Rupees off"
+        FLAT = "flat", "Amount off"
 
-    code = models.CharField(max_length=30, unique=True, help_text="Stored in capitals.")
+    code = models.CharField(max_length=30, help_text="Stored in capitals.")
     description = models.CharField(max_length=140)
     kind = models.CharField(max_length=10, choices=Kind)
     value = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(1)])
@@ -74,6 +82,9 @@ class Coupon(models.Model):
 
     class Meta:
         ordering = ["min_spend", "code"]
+        constraints = [
+            models.UniqueConstraint(fields=["store", "code"], name="coupon_code_per_store")
+        ]
 
     def __str__(self):
         return self.code
@@ -103,7 +114,7 @@ class Coupon(models.Model):
         return min(off, goods_total)
 
 
-class Order(models.Model):
+class Order(StoreOwned):
     class Status(models.TextChoices):
         PLACED = "placed", "Order placed"
         CONFIRMED = "confirmed", "Confirmed"
@@ -119,7 +130,7 @@ class Order(models.Model):
 
     class Payment(models.TextChoices):
         CASH = "cash", "Cash"
-        WALLET_QR = "wallet_qr", "Wallet or bank QR (eSewa, Khalti, Fonepay)"
+        WALLET_QR = "wallet_qr", "Wallet or bank QR"
         CARD = "card", "Card machine"
 
     class Slot(models.TextChoices):
@@ -160,6 +171,10 @@ class Order(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["store", "-created_at"], name="order_shop_newest_idx"),
+            models.Index(fields=["store", "status"], name="order_shop_status_idx"),
+        ]
 
     def __str__(self):
         return self.number
@@ -232,8 +247,8 @@ class OrderEvent(models.Model):
         return f"{self.order} {self.status}"
 
 
-class PointsEntry(models.Model):
-    """One movement of MartStore Club points; the balance is the sum of a member's entries."""
+class PointsEntry(StoreOwned):
+    """One movement of a store's Club points; a member's balance there is the sum of them."""
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="points_entries"

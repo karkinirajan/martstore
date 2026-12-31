@@ -1,0 +1,19 @@
+{% extends "platform/base.html" %}
+{# A working draft that describes how the software behaves. Have a lawyer review it before launch. #}
+{% block content %}
+<div class="wrap--narrow prose">
+    <h1>Terms of service</h1>
+    <p>These terms are between MartSummit and anyone who opens or works in a store on it. Shoppers buy from the store, under that store’s own policies.</p>
+    <h2>Your store</h2>
+    <p>You run your own shop. You are responsible for what you sell, your prices, taxes, licences, delivery, refunds and the service you give. MartSummit is not the seller and does not hold your customers’ money.</p>
+    <p>Do not sell anything that is illegal where you or your customers are, and do not use names, logos or pictures you have no right to use.</p>
+    <h2>Plans and payment</h2>
+    <p>Setting up is free. A store opens to customers once a plan is paid for. Plans last a month or a year and do not renew by themselves. When a plan ends the store stays open for three more days, then closes to customers until you pay again.</p>
+    <h2>Your account</h2>
+    <p>Keep your password to yourself, and remove people from your team when they leave. What your team does in the store counts as done by you.</p>
+    <h2>Pausing or closing a store</h2>
+    <p>We may pause a store that breaks these terms or the law, or that harms other stores or shoppers. To close your store and have its data deleted, <a href="{% url 'contact' %}">contact us</a>.</p>
+    <h2>The service</h2>
+    <p>We work to keep stores running but cannot promise that the service will never stop or have faults. You can download your product list at any time from your store’s Products page.</p>
+</div>
+{% endblock %}

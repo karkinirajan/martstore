@@ -2,7 +2,7 @@
 {% load store crispy_forms_tags %}
 {% block title %}Checkout{% endblock %}
 {% block header %}
-<header class="masthead"><div class="wrap masthead-row"><a class="logo" href="{% url 'index' %}">MartStore</a><div class="masthead-links"><a href="{% url 'cart' %}">{% icon "cart" %}Back to cart</a></div></div></header>
+<header class="masthead"><div class="wrap masthead-row">{% include "partials/logo.html" %}<div class="masthead-links"><a href="{% url 'cart' %}">{% icon "cart" %}Back to cart</a></div></div></header>
 {% endblock %}
 {% block content %}
 <div class="wrap">
@@ -39,14 +39,14 @@
         <aside class="bill" aria-label="Bill">
             <h2>Bill</h2>
             <dl>
-                {% for line in cart.lines %}<dt>{{ line.quantity }} × {{ line.product.name }}, {{ line.product.unit_size }}</dt><dd>{{ line.total|rupees }}</dd>{% endfor %}
+                {% for line in cart.lines %}<dt>{{ line.quantity }} × {{ line.product.name }}, {{ line.product.unit_size }}</dt><dd>{{ line.total|money }}</dd>{% endfor %}
             </dl>
             <dl>
-                <dt>Goods</dt><dd>{{ quote.goods_total|rupees }}</dd>
-                {% if quote.coupon_discount %}<dt>Coupon {{ quote.coupon_code }}</dt><dd class="off">-{{ quote.coupon_discount|rupees }}</dd>{% endif %}
-                {% if quote.points_used %}<dt class="bill-points">Club points</dt><dd class="bill-points off">-{{ quote.points_used|rupees }}</dd>{% endif %}
+                <dt>Goods</dt><dd>{{ quote.goods_total|money }}</dd>
+                {% if quote.coupon_discount %}<dt>Coupon {{ quote.coupon_code }}</dt><dd class="off">-{{ quote.coupon_discount|money }}</dd>{% endif %}
+                {% if quote.points_used %}<dt class="bill-points">Club points</dt><dd class="bill-points off">-{{ quote.points_used|money }}</dd>{% endif %}
                 <dt>Delivery</dt><dd id="bill-delivery" aria-live="polite">By area</dd>
-                <dt class="grand">Total</dt><dd class="grand" id="bill-total" aria-live="polite">{{ quote.goods_total|rupees }}</dd>
+                <dt class="grand">Total</dt><dd class="grand" id="bill-total" aria-live="polite">{{ quote.goods_total|money }}</dd>
             </dl>
             {% if quote.points_used %}<label class="tick mb-3"><input class="form-check-input" type="checkbox" name="use_points" {% if form.use_points.value %}checked{% endif %}>Use {{ quote.points_used }} of my {{ points_balance }} points</label>{% endif %}
             <button class="btn btn-brand btn-lg">Place order</button>

@@ -1,0 +1,9 @@
+{% load store %}{% autoescape off %}{% for item in items %}{{ item.quantity }} x {{ item.name }}{% if item.unit_size %}, {{ item.unit_size }}{% endif %}: {{ item.total|money }}
+{% endfor %}{% if order.coupon_discount %}Coupon {{ order.coupon_code }}: -{{ order.coupon_discount|money }}
+{% endif %}{% if order.points_used %}Club points: -{{ order.points_used|money }}
+{% endif %}Delivery: {% if order.delivery_fee %}{{ order.delivery_fee|money }}{% else %}Free{% endif %}
+Total: {{ order.total|money }}
+
+{{ order.get_method_display }}, {{ order.date|date:"l, j M" }}, {{ order.get_slot_display }}
+{% if order.is_pickup %}{{ order.branch }}, {{ order.branch.address }}{% else %}{{ order.address }}, {{ order.area }}{% if order.landmark %} (near {{ order.landmark }}){% endif %}{% endif %}
+Pay with: {{ order.get_payment_display }}{% endautoescape %}

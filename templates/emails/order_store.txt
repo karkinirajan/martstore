@@ -1,0 +1,8 @@
+{% load store %}{% autoescape off %}New order {{ order.number }} from {{ order.name }}, {{ order.phone }}.
+
+{% include "emails/_order_lines.txt" %}{% if order.notes %}
+
+Notes: {{ order.notes }}{% endif %}
+
+Open orders: {{ staff_url }}
+{% endautoescape %}

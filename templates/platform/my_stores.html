@@ -1,0 +1,11 @@
+{% extends "platform/base.html" %}
+{% block content %}
+<div class="wrap--narrow">
+    <div class="bay-head"><h1>Your stores</h1><a class="btn btn-brand" href="{% url 'start' %}">Open another store</a></div>
+    {% for membership in memberships %}{% with shop=membership.store %}
+    <article class="order-row"><div><h2 class="h4">{{ shop.name }}</h2><p class="muted">{{ shop.host }}, {{ membership.role_name|lower }}. {% if shop.is_live %}<span class="stock">Open</span>{% else %}<span class="stock stock--low">Not open to customers</span>{% endif %}</p></div><a class="btn btn-plain" href="{% url 'open_my_store' shop.slug %}">Manage<span class="visually-hidden"> {{ shop.name }}</span></a></article>
+    {% endwith %}{% empty %}<div class="empty"><h2>No stores yet</h2><p>Open one in a few minutes.</p><a class="btn btn-brand" href="{% url 'start' %}">Open a store</a></div>{% endfor %}
+    <p class="mt-4"><a href="{% url 'profile' %}">Your profile</a></p>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-plain">Log out</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% load store %}{% autoescape off %}We received your payment for {{ store.name }}.
+
+Plan: {{ payment.plan }}, {{ payment.get_period_display }}
+Amount: {{ payment.amount|money:"NPR" }}
+Paid by: {{ payment.get_gateway_display }}
+Covers until: {{ payment.covers_until|date:"j F Y" }}
+Reference: {{ payment.reference }}
+
+Your billing page: {{ billing_url }}
+{% endautoescape %}

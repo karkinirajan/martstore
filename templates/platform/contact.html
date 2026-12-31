@@ -1,0 +1,8 @@
+{% extends "platform/base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+<div class="wrap"><section class="panel"><h1>Contact us</h1>
+    <p>Tell us about your shop and what you need.{% if support_phone %} You can also call <a href="tel:{{ support_phone|cut:' ' }}">{{ support_phone }}</a>.{% endif %}</p>
+    <form method="post" novalidate>{% csrf_token %}{{ form|crispy }}<button class="btn btn-brand btn-lg">Send message</button></form>
+</section></div>
+{% endblock %}

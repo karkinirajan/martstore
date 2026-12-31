@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count
@@ -10,7 +9,11 @@ from django.views.decorators.http import require_POST
 
 from products.models import Product
 from products.redirects import back_to, wants_json
-from products.templatetags.store import rupees
+from products.templatetags.store import money
+from stores import throttle
+from stores.access import role_of, role_required
+from stores.models import Role
+from stores.places import CURRENCIES
 
 from . import services
 from .cart import MAX_PER_LINE, Cart
@@ -18,6 +21,7 @@ from .forms import CheckoutForm, TrackForm, first_open_slot
 from .models import Coupon, DeliveryArea, Order, PointsEntry
 
 GUEST_ORDERS_KEY = "guest_orders"
+TRACK_TRIES = 20  # wrong guesses per visitor in 15 minutes
 
 
 # Cart
@@ -68,7 +72,7 @@ def cart_set(request, id):
             {
                 "quantity": now,
                 "count": cart.count,
-                "total": rupees(cart.goods_total),
+                "total": money(cart.goods_total),
                 "message": message,
                 "limited": asked > now,
             }
@@ -140,6 +144,7 @@ def checkout(request):
         return redirect(order)
     balance = PointsEntry.balance_of(request.user)
     price = services.quote(cart.goods_total, cart.coupon_code, balance)
+    currency = CURRENCIES[request.store.currency]
     return render(
         request,
         "orders/checkout.html",
@@ -150,6 +155,7 @@ def checkout(request):
             "points_balance": balance,
             # The page's script previews totals; the server prices the order again on submit.
             "pricing": {
+                "currency": {"symbol": currency.symbol, "locale": currency.locale},
                 "goods": float(price.goods_total),
                 "coupon": float(price.coupon_discount),
                 "points": price.points_used,
@@ -178,7 +184,7 @@ def _own_order(request, number):
     """The order, if this visitor placed it or is staff. Anyone else gets a 404."""
     order = get_object_or_404(Order.objects.select_related("area", "branch"), number=number)
     user = request.user
-    if user.is_authenticated and (user.is_staff or order.user_id == user.pk):
+    if role_of(request) or (user.is_authenticated and order.user_id == user.pk):
         return order
     if number in request.session.get(GUEST_ORDERS_KEY, []):
         return order
@@ -252,11 +258,16 @@ def my_orders(request):
 
 def track(request):
     form = TrackForm(request.POST or None)
+    visitor = throttle.visitor_address(request)
+    if request.method == "POST" and throttle.too_many("track", visitor, TRACK_TRIES):
+        messages.error(request, "Too many tries. Wait 15 minutes and try again.")
+        return render(request, "orders/track.html", {"form": TrackForm()}, status=429)
     if request.method == "POST" and form.is_valid():
         order = Order.objects.filter(**form.cleaned_data).first()
         if order:
             _remember_guest_order(request, order)
             return redirect(order)
+        throttle.count("track", visitor, minutes=15)
         form.add_error(None, "No order matches that number and mobile number.")
     return render(request, "orders/track.html", {"form": form})
 
@@ -264,7 +275,7 @@ def track(request):
 # Staff
 
 
-@staff_member_required(login_url="login")
+@role_required(Role.STAFF)
 def staff_orders(request):
     status = request.GET.get("status", "")
     orders = (
@@ -291,7 +302,7 @@ def staff_orders(request):
     )
 
 
-@staff_member_required(login_url="login")
+@role_required(Role.STAFF)
 @require_POST
 def staff_order_move(request, number):
     order = get_object_or_404(Order, number=number)

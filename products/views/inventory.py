@@ -1,13 +1,16 @@
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
-from django.contrib.auth.decorators import user_passes_test
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, Sum
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_safe
 
+from products import importing
 from products.forms import ProductForm
-from products.models import LOW_STOCK_AT, Department, Product
+from products.models import LOW_STOCK_AT, Category, Department, Product
+from stores.access import role_required
+from stores.limits import room_for_products
+from stores.models import Role
 
 STOCK_VIEWS = {
     "low": Q(quantity__gt=0, quantity__lte=LOW_STOCK_AT),
@@ -16,11 +19,7 @@ STOCK_VIEWS = {
 }
 
 
-def is_superuser(user):
-    return user.is_authenticated and user.is_superuser
-
-
-@staff_member_required(login_url="login")
+@role_required(Role.STAFF)
 def inventory(request):
     """The stock register: totals for the whole store, rows for the current search."""
     everything = Product.objects.all()
@@ -68,8 +67,11 @@ def _editor(request, form, title, submit_label):
     )
 
 
-@user_passes_test(is_superuser)
+@role_required(Role.MANAGER)
 def addnew(request):
+    if room_for_products(request.store) == 0:
+        messages.error(request, "Your plan's product limit is reached. Change plan to add more.")
+        return redirect("inventory")
     form = ProductForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         product = form.save()
@@ -78,13 +80,13 @@ def addnew(request):
     return _editor(request, form, "Add product", "Add product")
 
 
-@user_passes_test(is_superuser)
+@role_required(Role.MANAGER)
 def edit(request, id):
     product = get_object_or_404(Product, pk=id)
     return _editor(request, ProductForm(instance=product), "Edit product", "Save changes")
 
 
-@user_passes_test(is_superuser)
+@role_required(Role.MANAGER)
 def update(request, id):
     product = get_object_or_404(Product, pk=id)
     form = ProductForm(request.POST or None, request.FILES or None, instance=product)
@@ -95,10 +97,42 @@ def update(request, id):
     return _editor(request, form, "Edit product", "Save changes")
 
 
-@user_passes_test(is_superuser)
+@role_required(Role.MANAGER)
 @require_POST
 def destroy(request, id):
     product = get_object_or_404(Product, pk=id)
     product.delete()
     messages.success(request, f"{product} deleted.")
     return redirect("inventory")
+
+
+@role_required(Role.MANAGER)
+def import_file(request):
+    problems = []
+    if request.method == "POST":
+        file = request.FILES.get("file")
+        if file is None:
+            problems = ["Choose a CSV file first."]
+        else:
+            try:
+                added, changed = importing.import_products(
+                    request.store, file.read(importing.MAX_BYTES + 1)
+                )
+            except importing.ImportProblems as error:
+                problems = error.args[0]
+            else:
+                messages.success(request, f"{added} products added and {changed} updated.")
+                return redirect("inventory")
+    return render(
+        request,
+        "staff/import.html",
+        {"problems": problems, "columns": importing.COLUMNS, "categories": Category.objects.all()},
+    )
+
+
+@require_safe
+@role_required(Role.MANAGER)
+def export_file(request):
+    response = HttpResponse(importing.export_products(), content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="{request.store.slug}-products.csv"'
+    return response

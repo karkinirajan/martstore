@@ -8,6 +8,9 @@ from django.db.models import F, Q
 from django.urls import reverse
 from django.utils.text import slugify
 
+from stores.scoping import StoreManager, StoreOwned, StoreQuerySet, claim
+from stores.validators import reasonable_image
+
 LOW_STOCK_AT = 10
 
 
@@ -22,16 +25,21 @@ class Artwork(models.Model):
         abstract = True
 
 
-class Department(Artwork):
-    name = models.CharField(max_length=80, unique=True)
+class Department(StoreOwned, Artwork):
+    name = models.CharField(max_length=80)
     name_ne = models.CharField("Nepali name", max_length=120, blank=True)
-    slug = models.SlugField(max_length=90, unique=True)
+    slug = models.SlugField(max_length=90)
     tagline = models.CharField(max_length=140, blank=True)
     color = models.CharField("aisle sign colour", max_length=7, default="#1a2456")
-    aisle = models.PositiveSmallIntegerField(unique=True)
+    aisle = models.PositiveSmallIntegerField("aisle number")
 
     class Meta:
         ordering = ["aisle"]
+        constraints = [
+            models.UniqueConstraint(fields=["store", "slug"], name="department_slug_per_store"),
+            models.UniqueConstraint(fields=["store", "name"], name="department_name_per_store"),
+            models.UniqueConstraint(fields=["store", "aisle"], name="department_aisle_per_store"),
+        ]
 
     def __str__(self):
         return self.name
@@ -40,11 +48,11 @@ class Department(Artwork):
         return reverse("department", args=[self.slug])
 
 
-class Category(Artwork):
+class Category(StoreOwned, Artwork):
     department = models.ForeignKey(Department, on_delete=models.CASCADE, related_name="categories")
     name = models.CharField(max_length=80)
     name_ne = models.CharField("Nepali name", max_length=120, blank=True)
-    slug = models.SlugField(max_length=90, unique=True)
+    slug = models.SlugField(max_length=90)
     keywords = models.CharField(
         max_length=200, blank=True, help_text="Extra search words, such as romanised Nepali names."
     )
@@ -53,6 +61,9 @@ class Category(Artwork):
     class Meta:
         ordering = ["department__aisle", "position", "name"]
         verbose_name_plural = "categories"
+        constraints = [
+            models.UniqueConstraint(fields=["store", "slug"], name="category_slug_per_store")
+        ]
 
     def __str__(self):
         return self.name
@@ -61,18 +72,22 @@ class Category(Artwork):
         return reverse("category", args=[self.department.slug, self.slug])
 
 
-class Brand(models.Model):
-    name = models.CharField(max_length=80, unique=True)
-    slug = models.SlugField(max_length=90, unique=True)
+class Brand(StoreOwned):
+    name = models.CharField(max_length=80)
+    slug = models.SlugField(max_length=90)
 
     class Meta:
         ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(fields=["store", "slug"], name="brand_slug_per_store"),
+            models.UniqueConstraint(fields=["store", "name"], name="brand_name_per_store"),
+        ]
 
     def __str__(self):
         return self.name
 
 
-class ProductQuerySet(models.QuerySet):
+class ProductQuerySet(StoreQuerySet):
     def on_sale_floor(self):
         """Products a customer may see: switched on, shelved in a category and priced."""
         return self.filter(is_active=True, price__gt=0, category__isnull=False)
@@ -99,10 +114,10 @@ class ProductQuerySet(models.QuerySet):
         return found
 
 
-class Product(Artwork):
+class Product(StoreOwned, Artwork):
     p_sku = models.CharField("SKU", max_length=255)
     name = models.CharField(max_length=200)
-    slug = models.SlugField(max_length=220, unique=True, blank=True)
+    slug = models.SlugField(max_length=220, blank=True)
     brand = models.ForeignKey(
         Brand, on_delete=models.SET_NULL, null=True, blank=True, related_name="products"
     )
@@ -128,13 +143,17 @@ class Product(Artwork):
     location = models.CharField(max_length=255)
     action = models.CharField("last stock action", max_length=255)
     image = models.ImageField(
-        upload_to="products", blank=True, help_text="Optional photo; replaces the drawing."
+        upload_to="products",
+        blank=True,
+        validators=[reasonable_image],
+        help_text="Replaces the drawing. Google shows products with a photo more often.",
     )
     is_active = models.BooleanField("on sale", default=True)
     is_featured = models.BooleanField(default=False)
     date_created = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
-    objects = ProductQuerySet.as_manager()
+    objects = StoreManager.from_queryset(ProductQuerySet)()
 
     class Meta:
         db_table = "products"
@@ -142,14 +161,18 @@ class Product(Artwork):
         verbose_name = "Product"
         verbose_name_plural = "Products"
         indexes = [
-            models.Index(fields=["is_active", "category"], name="product_floor_idx"),
-            models.Index(fields=["p_sku"], name="product_sku_idx"),
+            models.Index(fields=["store", "is_active", "category"], name="product_shop_floor_idx"),
+            models.Index(fields=["store", "p_sku"], name="product_shop_sku_idx"),
+        ]
+        constraints = [
+            models.UniqueConstraint(fields=["store", "slug"], name="product_slug_per_store")
         ]
 
     def __str__(self):
         return self.name or self.p_sku
 
     def save(self, *args, **kwargs):
+        claim(self)
         if not self.slug:
             self.slug = self._free_slug()
             if kwargs.get("update_fields") is not None:
@@ -162,7 +185,8 @@ class Product(Artwork):
     def _free_slug(self):
         base = slugify(f"{self.name or self.p_sku} {self.unit_size}")[:200] or "product"
         slug, n = base, 2
-        while Product.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+        taken = Product.all_stores.filter(store_id=self.store_id)
+        while taken.filter(slug=slug).exclude(pk=self.pk).exists():
             slug, n = f"{base}-{n}", n + 1
         return slug
 

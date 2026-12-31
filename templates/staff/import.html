@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Upload products{% endblock %}
+{% block content %}
+<div class="wrap">
+    {% include "staff/_nav.html" %}
+    <h1>Upload products</h1>
+    <p class="mt-2">Use a CSV file from Excel or Google Sheets. A product code (sku) that is already in your store is updated; a new one is added. If any row has a problem, nothing is changed.</p>
+    {% if problems %}<div class="alert alert-danger mt-3" role="alert"><p><b>Nothing was uploaded.</b> Fix these and try again:</p><ul class="mb-0">{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul></div>{% endif %}
+    <form class="my-4" method="post" enctype="multipart/form-data">{% csrf_token %}
+        <label class="form-label" for="file">CSV file, up to 2 MB</label>
+        <input class="form-control mb-3" style="max-width: 34rem" type="file" id="file" name="file" accept=".csv,text/csv" required>
+        <button class="btn btn-brand">Upload products</button> <a class="btn btn-plain" href="{% url 'export_products' %}">Download what you have now</a>
+    </form>
+    <h2>Columns</h2>
+    <p class="record">{{ columns|join:", " }}</p>
+    <p>sku, name, category, price and stock are needed. The category must match one of these:</p>
+    <p class="muted" style="max-width: none">{% for category in categories %}{{ category.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+</div>
+{% endblock %}

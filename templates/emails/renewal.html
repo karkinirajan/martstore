@@ -1,0 +1,7 @@
+{% extends "emails/_layout.html" %}
+{% load store %}
+{% block content %}
+<p>The {{ store.plan }} plan for {{ store.name }} ends on <b>{{ store.paid_until|date:"j F Y" }}</b>.</p>
+<p>It does not renew by itself. If you do not pay, your store stays open for three more days and then closes to customers. Nothing is deleted.</p>
+<p><a href="{{ billing_url }}" style="display:inline-block;padding:12px 20px;background:#1a2456;color:#ffffff;text-decoration:none;font-weight:bold">Renew your plan</a></p>
+{% endblock %}

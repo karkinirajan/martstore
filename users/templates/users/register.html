@@ -1,11 +1,11 @@
-{% extends "base.html" %}
+{% extends base_template %}
 {% load crispy_forms_tags %}
 {% block title %}Create an account{% endblock %}
 {% block content %}
 <div class="wrap">
     <section class="panel">
         <h1>Create an account</h1>
-        <p>Joining is free. You earn Club points on every completed order.</p>
+        <p>Joining is free. You earn Club points on every completed order, and the same account works in every MartSummit store.</p>
         <form method="post" novalidate>{% csrf_token %}{{ form|crispy }}<button class="btn btn-brand btn-lg">Create account</button></form>
         <div class="panel-links"><a href="{% url 'login' %}">I already have an account</a></div>
     </section>

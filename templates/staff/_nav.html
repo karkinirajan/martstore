@@ -1,1 +1,16 @@
-<ul class="chips mb-3"><li><a class="chip" href="{% url 'staff_orders' %}" {% if request.resolver_match.url_name == 'staff_orders' %}aria-current="page"{% endif %}>Orders</a></li><li><a class="chip" href="{% url 'inventory' %}" {% if request.resolver_match.url_name == 'inventory' %}aria-current="page"{% endif %}>Inventory</a></li><li><a class="chip" href="{% url 'admin:index' %}">Store setup</a></li></ul>
+{% with here=request.resolver_match.url_name %}
+<nav aria-label="Manage store"><ul class="chips mt-0 mb-4">
+    <li><a class="chip" href="{% url 'staff_home' %}" {% if here == 'staff_home' %}aria-current="page"{% endif %}>Overview</a></li>
+    <li><a class="chip" href="{% url 'staff_orders' %}" {% if here == 'staff_orders' %}aria-current="page"{% endif %}>Orders</a></li>
+    <li><a class="chip" href="{% url 'inventory' %}" {% if here == 'inventory' %}aria-current="page"{% endif %}>Products</a></li>
+    {% if is_manager %}
+    <li><a class="chip" href="{% url 'setup_list' 'areas' %}" {% if 'setup' in here %}aria-current="page"{% endif %}>Delivery, offers and aisles</a></li>
+    <li><a class="chip" href="{% url 'store_settings' %}" {% if here == 'store_settings' %}aria-current="page"{% endif %}>Settings</a></li>
+    {% endif %}
+    {% if is_owner %}
+    <li><a class="chip" href="{% url 'team' %}" {% if here == 'team' %}aria-current="page"{% endif %}>Team</a></li>
+    <li><a class="chip" href="{% url 'domain' %}" {% if here == 'domain' %}aria-current="page"{% endif %}>Domain</a></li>
+    <li><a class="chip" href="{% url 'billing' %}" {% if here == 'billing' %}aria-current="page"{% endif %}>Billing</a></li>
+    {% endif %}
+</ul></nav>
+{% endwith %}

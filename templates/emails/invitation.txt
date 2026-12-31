@@ -1,0 +1,6 @@
+{% load store %}{% autoescape off %}You are invited to work in {{ store.name }} as {{ invitation.role_name|lower }}.
+
+Join the team: {{ url }}
+
+The link works once, for 7 days. If you were not expecting it, ignore this email.
+{% endautoescape %}

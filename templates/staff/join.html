@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Join the team{% endblock %}
+{% block content %}
+<div class="wrap"><section class="panel"><h1>Join {{ store.name }}</h1><p>You are logged in as {{ user.username }} and will join as {{ invitation.role_name|lower }}.</p><form method="post">{% csrf_token %}<button class="btn btn-brand btn-lg">Join the team</button></form></section></div>
+{% endblock %}

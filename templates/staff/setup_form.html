@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}{% if row %}Edit{% else %}Add{% endif %} {{ screen.one }}{% endblock %}
+{% block content %}
+<div class="wrap">{% include "staff/_nav.html" %}</div>
+<div class="wrap--narrow">
+    <h1 class="mb-3">{% if row %}Edit{% else %}Add{% endif %} {{ screen.one }}</h1>
+    <form method="post" novalidate>{% csrf_token %}{{ form|crispy }}<button class="btn btn-brand">Save {{ screen.one }}</button> <a class="btn btn-plain" href="{% url 'setup_list' kind %}">Cancel</a></form>
+</div>
+{% endblock %}

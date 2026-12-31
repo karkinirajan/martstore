@@ -1,18 +1,18 @@
-import json
 from operator import attrgetter
 
 from django.db.models import Avg, Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.templatetags.static import static
-from django.utils.safestring import mark_safe
+from django.urls import reverse
 from django.views.decorators.http import require_safe
 
 from orders.models import Branch, Coupon, DeliveryArea
 from products import listing
 from products.forms import ReviewForm
 from products.models import Category, Department, Product
-from products.templatetags.store import rupees
+from products.templatetags.store import money
+from stores import seo
 
 # Shelves on the home page: heading, and the category slugs they draw from.
 HOME_SHELVES = [
@@ -66,14 +66,12 @@ def index(request):
     hero = _one_per(offers, "category.department_id")[:4]
     more = _one_per([p for p in offers if p not in hero], "category_id")[:SHELF_LENGTH]
     shelves = [
-        {
-            "title": title,
-            "products": products,
-            "link": Category.objects.select_related("department").get(slug=slugs[0]).department,
-        }
+        {"title": title, "products": products, "link": products[0].category.department}
         for title, slugs in HOME_SHELVES
         if (products := _shelf(slugs))
     ]
+    store = request.store
+    branches = list(Branch.objects.filter(is_active=True))
     return render(
         request,
         "store/home.html",
@@ -82,18 +80,46 @@ def index(request):
             "offers": more,
             "shelves": shelves,
             "areas": DeliveryArea.objects.filter(is_active=True),
-            "branches": Branch.objects.filter(is_active=True),
+            "branches": branches,
+            "newest": [] if offers or shelves else Product.objects.on_sale_floor().for_cards()[:24],
+            "meta": _meta(
+                request,
+                store.meta_title or f"{store.name}: online grocery store in {store.city}",
+                store.meta_description
+                or f"Shop groceries and household goods online from {store.name} in {store.city}. "
+                "Home delivery or store pickup, and you pay when you receive your order.",
+            ),
+            "structured": [
+                seo.as_script(seo.store_data(store, branches)),
+                seo.as_script(seo.structured("WebSite", name=store.name, url=store.base_url + "/")),
+            ],
         },
     )
 
 
 @require_safe
 def departments(request):
-    return render(request, "store/departments.html")
+    store = request.store
+    meta = _meta(
+        request,
+        f"All departments | {store.name}",
+        f"Every department and category at {store.name}, {store.city}: fresh food, staples, "
+        "snacks, household goods and more.",
+    )
+    return render(request, "store/departments.html", {"meta": meta})
 
 
-def _listing_page(request, products, *, text="", **context):
-    context["listing"] = listing.build(request.GET, products, text)
+def _listing_page(request, products, *, text="", about="", trail=(), **context):
+    store, shown = request.store, listing.build(request.GET, products, text)
+    page = f", page {shown.page.number}" if shown.page.number > 1 else ""
+    context |= {
+        "listing": shown,
+        # Asking for a page past the end shows the last one, so its number comes from the list.
+        "canonical": seo.canonical(request, shown.page.number),
+        "meta": _meta(request, f"{context['title']}{page} | {store.name}", about),
+        "structured": [seo.as_script(seo.breadcrumbs(request, trail))] if trail else [],
+        "is_private_page": seo.is_private(request) or not shown.total,
+    }
     return render(request, "store/listing.html", context)
 
 
@@ -101,7 +127,15 @@ def _listing_page(request, products, *, text="", **context):
 def department(request, slug):
     aisle = get_object_or_404(Department.objects.prefetch_related("categories"), slug=slug)
     products = Product.objects.on_sale_floor().filter(category__department=aisle)
-    return _listing_page(request, products, title=aisle.name, department=aisle)
+    return _listing_page(
+        request,
+        products,
+        title=aisle.name,
+        department=aisle,
+        about=f"Shop {aisle.name.lower()} online at {request.store.name}, {request.store.city}. "
+        f"{aisle.tagline}. Home delivery or store pickup.",
+        trail=[("Departments", reverse("departments")), (aisle.name, aisle.get_absolute_url())],
+    )
 
 
 @require_safe
@@ -111,8 +145,25 @@ def category(request, department_slug, slug):
     )
     products = Product.objects.on_sale_floor().filter(category=shelf)
     return _listing_page(
-        request, products, title=shelf.name, department=shelf.department, category=shelf
+        request,
+        products,
+        title=shelf.name,
+        department=shelf.department,
+        category=shelf,
+        about=f"Buy {shelf.name.lower()}{f' ({shelf.name_ne})' if shelf.name_ne else ''} online at "
+        f"{request.store.name}, {request.store.city}. See prices and sizes, then choose home "
+        "delivery or store pickup.",
+        trail=_trail(shelf),
     )
+
+
+def _trail(category, *more):
+    return [
+        ("Departments", reverse("departments")),
+        (category.department.name, category.department.get_absolute_url()),
+        (category.name, category.get_absolute_url()),
+        *more,
+    ]
 
 
 @require_safe
@@ -120,7 +171,12 @@ def search(request):
     text = request.GET.get("q", "").strip()[:80]
     title = f"Results for “{text}”" if text else "All products"
     return _listing_page(
-        request, Product.objects.on_sale_floor(), text=text, title=title, search_text=text
+        request,
+        Product.objects.on_sale_floor(),
+        text=text,
+        title=title,
+        search_text=text,
+        about=f"Every product on sale at {request.store.name}, {request.store.city}, with prices.",
     )
 
 
@@ -132,6 +188,7 @@ def offers(request):
         title="Offers",
         is_offers=True,
         coupons=Coupon.running(),
+        about=f"Today's offers and coupon codes at {request.store.name}, {request.store.city}.",
     )
 
 
@@ -150,7 +207,7 @@ def suggest(request):
                 {
                     "name": p.name,
                     "size": p.unit_size,
-                    "price": rupees(p.price),
+                    "price": money(p.price),
                     "url": p.get_absolute_url(),
                     "art": f"{sprite}#{p.art}",
                     "colors": [p.art_color, p.art_accent],
@@ -167,35 +224,48 @@ def suggest(request):
     )
 
 
-def _structured_data(request, item, rating):
-    """schema.org data for search engines, safe to print inside a script element."""
-    data = {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        "name": f"{item.name}, {item.unit_size}",
-        "sku": item.p_sku,
-        "description": item.description,
-        "offers": {
+def _product_data(request, item, rating):
+    """schema.org data that lets Google show the price and stock."""
+    base = seo.base_url(request)
+    stock = "InStock" if item.in_stock else "OutOfStock"
+    return seo.structured(
+        "Product",
+        name=_full_name(item),
+        sku=item.p_sku,
+        description=item.description,
+        image=base + item.image.url if item.image else None,
+        category=item.category.name,
+        brand={"@type": "Brand", "name": item.brand.name} if item.brand else None,
+        offers={
             "@type": "Offer",
-            "url": request.build_absolute_uri(item.get_absolute_url()),
-            "priceCurrency": "NPR",
+            "url": base + item.get_absolute_url(),
+            "priceCurrency": request.store.currency,
             "price": str(item.price),
-            "availability": f"https://schema.org/{'InStock' if item.in_stock else 'OutOfStock'}",
+            "availability": f"https://schema.org/{stock}",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": {"@id": f"{base}/#store"},
         },
-    }
-    if item.brand:
-        data["brand"] = {"@type": "Brand", "name": item.brand.name}
-    if rating["count"]:
-        data["aggregateRating"] = {
+        aggregateRating={
             "@type": "AggregateRating",
             "ratingValue": round(rating["average"], 1),
             "reviewCount": rating["count"],
         }
-    text = json.dumps(data, ensure_ascii=False)
-    # Escaped so that no product text can close the script element.
-    for character in "<>&":
-        text = text.replace(character, f"\\u{ord(character):04x}")
-    return mark_safe(text)  # noqa: S308
+        if rating["count"]
+        else None,
+    )
+
+
+def _full_name(item):
+    return f"{item.name}, {item.unit_size}" if item.unit_size else item.name
+
+
+def _meta(request, title, description, image=None):
+    """The title, description and picture for search results and shared links."""
+    return {
+        "title": title,
+        "description": seo.clip(description),
+        "image": seo.share_image(request, image),
+    }
 
 
 @require_safe
@@ -221,7 +291,21 @@ def product(request, slug):
             "sizes": sizes,
             "related": related,
             "rating": rating,
-            "structured_data": _structured_data(request, item, rating),
+            "structured": [
+                seo.as_script(_product_data(request, item, rating)),
+                seo.as_script(
+                    seo.breadcrumbs(
+                        request, _trail(item.category, (item.name, item.get_absolute_url()))
+                    )
+                ),
+            ],
+            "meta": _meta(
+                request,
+                f"{_full_name(item)} | {request.store.name}",
+                f"{_full_name(item)} for {money(item.price)} at {request.store.name}, "
+                f"{request.store.city}. {item.description}",
+                item.image.url if item.image else None,
+            ),
             "reviews": item.reviews.select_related("user")[:20],
             "review_form": ReviewForm(instance=mine) if can_review(request.user, item) else None,
             "my_review": mine,
@@ -239,7 +323,13 @@ def can_review(user, item):
 
 @require_safe
 def about(request):
-    return render(request, "about.html")
+    store = request.store
+    meta = _meta(
+        request,
+        f"About {store.name}",
+        store.about or f"How ordering, delivery, pickup and club points work at {store.name}.",
+    )
+    return render(request, "about.html", {"meta": meta})
 
 
 @require_safe
@@ -252,5 +342,12 @@ def stores(request):
             "branches": branches,
             "has_phones": any(branch.phone for branch in branches),
             "areas": DeliveryArea.objects.filter(is_active=True),
+            "meta": _meta(
+                request,
+                f"Branches and delivery areas | {request.store.name}",
+                f"Where {request.store.name} delivers, what delivery costs, and the branches "
+                "where you can collect your order.",
+            ),
+            "structured": [seo.as_script(seo.store_data(request.store, branches))],
         },
     )

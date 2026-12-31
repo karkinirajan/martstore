@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load store humanize %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="wrap">
+    {% include "staff/_nav.html" %}
+    <h1>{{ store.name }} today</h1>
+    <dl class="figures">
+        <div><dt>Orders today</dt><dd>{{ today.n }}</dd></div>
+        <div><dt>Sold today</dt><dd>{{ today.total|money }}</dd></div>
+        <div><dt>Orders in 7 days</dt><dd>{{ week.n|intcomma }}</dd></div>
+        <div><dt>Sold in 7 days</dt><dd>{{ week.total|money }}</dd></div>
+        <div><dt>Orders to handle</dt><dd><a href="{% url 'staff_orders' %}">{{ waiting }}</a></dd></div>
+        <div><dt>Low stock</dt><dd><a href="{% url 'inventory' %}?view=low">{{ stock.low }}</a></dd></div>
+        <div><dt>Out of stock</dt><dd><a href="{% url 'inventory' %}?view=out">{{ stock.out }}</a></dd></div>
+    </dl>
+    {% if steps_left and is_manager %}
+    <section class="bay"><h2>Get your store ready</h2>
+        <ul class="checklist">{% for text, done, url in steps %}<li>{% if done %}<span>{{ text }}</span><span class="stock">Done</span>{% else %}<a href="{{ url }}">{{ text }}</a><span class="muted">To do</span>{% endif %}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+    <section class="bay"><div class="bay-head"><h2>Latest orders</h2><a href="{% url 'staff_orders' %}">See all orders</a></div>
+        {% for order in newest %}<article class="order-row"><div><h3 class="h5"><a href="{{ order.get_absolute_url }}">{{ order.number }}</a></h3><p class="muted">{{ order.name }}, {{ order.created_at|date:"j M, g:i A" }}, {% if order.is_pickup %}pickup at {{ order.branch }}{% else %}delivery to {{ order.area }}{% endif %}</p></div><div class="text-end"><p><b>{{ order.total|money }}</b></p><span class="status status--{{ order.status }}">{{ order.get_status_display }}</span></div></article>
+        {% empty %}<p class="muted">Orders will appear here as customers place them.</p>{% endfor %}
+    </section>
+</div>
+{% endblock %}

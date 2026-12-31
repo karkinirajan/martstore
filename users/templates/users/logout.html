@@ -1,12 +1,12 @@
-{% extends "base.html" %}
+{% extends base_template %}
 {% load crispy_forms_tags %}
 {% block title %}Logged out{% endblock %}
 {% block content %}
 <div class="wrap">
     <section class="panel">
         <h1>You are logged out</h1>
-        <p>Your orders and list are saved for next time.</p>
-        <a class="btn btn-brand btn-lg" href="{% url 'index' %}">Back to the store</a>
+        {% if store %}<p>Your orders and list are saved for next time.</p>{% endif %}
+        <a class="btn btn-brand btn-lg" href="{% url 'index' %}">Go to the home page</a>
     </section>
 </div>
 {% endblock %}

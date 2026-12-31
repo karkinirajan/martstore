@@ -1,0 +1,30 @@
+{% extends "platform/base.html" %}
+{% load static store %}
+{% block content %}
+<section class="hero"><div class="wrap">
+    <div class="hero-copy">
+        <h1>Put your mart online, under your own name</h1>
+        <p>MartSummit gives your shop its own online store, with orders, stock and delivery in one place.</p>
+        <div class="hero-actions"><a class="btn btn-brand btn-lg" href="{% url 'start' %}">Open a store</a><a class="btn btn-plain btn-lg" href="{% url 'pricing' %}">See plans</a></div>
+        <p class="mt-3 mb-0">Setting up is free. You pay when you open.</p>
+    </div>
+    <img class="summit-art" src="{% static 'brand/summit.svg' %}" alt="" width="760" height="560">
+</div></section>
+<div class="wrap">
+    <section class="bay"><h2>Open in three steps</h2>
+        <ol class="stages">
+            <li><h3>Name your store</h3><p>Choose a web address and you are in. Eighteen departments in English and Nepali are already on the shelves.</p></li>
+            <li><h3>Stock it</h3><p>Upload your price list as a CSV file or add products by hand. Set delivery areas, fees and your logo.</p></li>
+            <li><h3>Open the doors</h3><p>Pick a plan and pay by eSewa or Khalti. Your store opens to customers as soon as the payment is confirmed.</p></li>
+        </ol>
+    </section>
+    <section class="bay"><div class="bay-head"><h2>Made for how marts work</h2><a href="{% url 'features' %}">All features</a></div>
+        <div class="notes">{% for art, title, text in features %}<div><h3>{% icon art %}{{ title }}</h3><p>{{ text }}</p></div>{% endfor %}</div>
+    </section>
+    {% if plans %}
+    <section class="bay"><div class="bay-head"><h2>One price, no commission</h2><a href="{% url 'pricing' %}">Compare plans</a></div>
+        <ul class="plans">{% for plan in plans %}<li class="plan">{% include "platform/_plan.html" %}<a class="btn btn-plain" href="{% url 'start' %}">Start setting up</a></div></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

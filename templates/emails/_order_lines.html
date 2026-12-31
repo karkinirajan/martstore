@@ -1,0 +1,7 @@
+{% load store %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0">
+{% for item in items %}<tr><td style="padding:6px 0;border-bottom:1px solid #d5ddea">{{ item.quantity }} × {{ item.name }}{% if item.unit_size %}, {{ item.unit_size }}{% endif %}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #d5ddea;white-space:nowrap">{{ item.total|money }}</td></tr>{% endfor %}
+{% if order.coupon_discount %}<tr><td style="padding:6px 0">Coupon {{ order.coupon_code }}</td><td align="right">-{{ order.coupon_discount|money }}</td></tr>{% endif %}
+{% if order.points_used %}<tr><td style="padding:6px 0">Club points</td><td align="right">-{{ order.points_used|money }}</td></tr>{% endif %}
+<tr><td style="padding:6px 0">Delivery</td><td align="right">{% if order.delivery_fee %}{{ order.delivery_fee|money }}{% else %}Free{% endif %}</td></tr>
+<tr><td style="padding:6px 0;font-weight:bold">Total</td><td align="right" style="font-weight:bold">{{ order.total|money }}</td></tr></table>
+<p><b>{{ order.get_method_display }}</b>, {{ order.date|date:"l, j M" }}, {{ order.get_slot_display }}<br>{% if order.is_pickup %}{{ order.branch }}, {{ order.branch.address }}{% else %}{{ order.address }}, {{ order.area }}{% if order.landmark %} (near {{ order.landmark }}){% endif %}{% endif %}<br>Pay with: {{ order.get_payment_display }}</p>

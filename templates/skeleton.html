@@ -1,0 +1,52 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if meta.title %}{{ meta.title }}{% else %}{% block title %}{{ site_name }}{% endblock %} | {{ site_name }}{% endif %}</title>
+    {% if is_private_page %}<meta name="robots" content="noindex">{% else %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+    {% if meta %}
+    {% if meta.description %}<meta name="description" content="{{ meta.description }}">{% endif %}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ site_name }}">
+    <meta property="og:title" content="{{ meta.title }}">
+    {% if meta.description %}<meta property="og:description" content="{{ meta.description }}">{% endif %}
+    <meta property="og:url" content="{{ canonical }}">
+    <meta property="og:image" content="{{ meta.image }}">
+    <meta name="twitter:card" content="summary_large_image">
+    {% endif %}
+    {% if google_verification %}<meta name="google-site-verification" content="{{ google_verification }}">{% endif %}
+    <meta name="theme-color" content="{% if store %}{{ store.brand_colour }}{% else %}#c8103f{% endif %}">
+    <link rel="manifest" href="{% url 'manifest' %}">
+    {% if store.logo %}<link rel="icon" href="{{ store.logo.url }}">
+    <link rel="apple-touch-icon" href="{{ store.logo.url }}">
+    {% else %}<link rel="icon" href="{% static 'brand/favicon.ico' %}" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="{% static 'brand/mark.svg' %}">
+    <link rel="apple-touch-icon" href="{% static 'brand/apple-touch-icon.png' %}">{% endif %}
+    <link rel="preload" href="{% static 'vendor/fonts/mukta-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'vendor/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    {% if store %}<style>:root { --gurans: {{ store.brand_colour }}; }</style>{% endif %}
+    {% for data in structured %}<script type="application/ld+json">{{ data }}</script>
+    {% endfor %}
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    {% block header %}{% endblock %}
+    <main id="main">
+        {% block notice %}{% endblock %}
+        {% if messages %}
+        <div class="wrap" role="status">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag }}{% endif %}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    {% block footer %}{% endblock %}
+    <div class="toast-note" id="toast-note" role="status" aria-live="polite"></div>
+    <script src="{% static 'js/store.js' %}" defer></script>
+</body>
+</html>

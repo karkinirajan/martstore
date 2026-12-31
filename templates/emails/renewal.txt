@@ -1,0 +1,6 @@
+{% load store %}{% autoescape off %}The {{ store.plan }} plan for {{ store.name }} ends on {{ store.paid_until|date:"j F Y" }}.
+
+It does not renew by itself. If you do not pay, your store stays open for three more days and then closes to customers. Nothing is deleted.
+
+Renew: {{ billing_url }}
+{% endautoescape %}

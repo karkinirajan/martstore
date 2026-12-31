@@ -1,0 +1,9 @@
+{% extends "skeleton.html" %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+<div class="wrap"><section class="panel">
+    <h1>{% if payment.status == "paid" %}Payment received{% elif waiting %}Your payment is being checked{% else %}The payment was not completed{% endif %}</h1>
+    <p>{% if payment.status == "paid" %}{{ store.name }} is on the {{ payment.plan }} plan.{% elif waiting %}This can take a few minutes. We will email you when it is done.{% else %}Nothing was charged. Log in to try again.{% endif %}</p>
+    <a class="btn btn-brand btn-lg" href="{% url 'login' %}?next={% url 'billing' %}">Log in to your store</a>
+</section></div>
+{% endblock %}

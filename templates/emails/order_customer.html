@@ -1,0 +1,10 @@
+{% extends "emails/_layout.html" %}
+{% load store %}
+{% block colour %}{{ store.brand_colour }}{% endblock %}
+{% block sender %}{{ store.name }}{% endblock %}
+{% block content %}
+<p>Hello {{ order.name }}, we have your order <b>{{ order.number }}</b>.</p>
+{% include "emails/_order_lines.html" %}
+<p>To track it, open <a href="{{ track_url }}">{{ track_url }}</a> and enter the order number and your mobile number. You can cancel until it is packed.</p>
+{% if store.phone %}<p>Questions? Call {{ store.phone }}.</p>{% endif %}
+{% endblock %}

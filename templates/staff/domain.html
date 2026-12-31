@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Domain{% endblock %}
+{% block content %}
+<div class="wrap">
+    {% include "staff/_nav.html" %}
+    <h1>Your store’s address</h1>
+    <p class="mt-2">Customers reach your store at <b>{{ store.host }}</b>.</p>
+    {% for claim in domains %}
+    <section class="bay" style="margin-top: 2rem"><div class="bay-head"><h2>{{ claim.name }}</h2>{% if claim.is_verified %}<span class="stock">Verified</span>{% else %}<span class="stock stock--low">Waiting for DNS</span>{% endif %}</div>
+        {% if claim.is_verified and not store.has_own_domain_right %}<p>Your current plan does not include your own domain, so this address is not used.</p>{% endif %}
+        {% if not claim.is_verified %}
+        <p>Add these two records where you bought the domain, then press the button. DNS changes can take a few hours to show.</p>
+        <div class="scroll-x"><table class="plain-table"><thead><tr><th>Type</th><th>Name</th><th>Value</th></tr></thead><tbody>
+            <tr><td>TXT</td><td class="record">{{ claim.record_name }}</td><td class="record">{{ claim.token }}</td></tr>
+            <tr>{% if server_ip %}<td>A</td><td class="record">{{ claim.name }}</td><td class="record">{{ server_ip }}</td>{% else %}<td>CNAME</td><td class="record">{{ claim.name }}</td><td class="record">{{ store.platform_host }}</td>{% endif %}</tr>
+        </tbody></table></div>
+        {% endif %}
+        <div class="hero-actions mt-3">
+            {% if not claim.is_verified %}<form method="post" action="{% url 'domain_verify' claim.pk %}">{% csrf_token %}<button class="btn btn-brand">Check the records</button></form>{% endif %}
+            <form method="post" action="{% url 'domain_remove' claim.pk %}" data-confirm="Remove {{ claim.name }}?">{% csrf_token %}<button class="btn btn-plain">Remove</button></form>
+        </div>
+    </section>
+    {% endfor %}
+    <section class="bay" style="max-width: 34rem"><h2 class="mb-2">Use your own domain</h2>
+        {% if store.has_own_domain_right %}<form method="post" novalidate>{% csrf_token %}{{ form|crispy }}<button class="btn btn-brand">Add domain</button></form>
+        {% else %}<p>Your plan does not include your own domain. <a href="{% url 'billing' %}">See the plans that do</a>.</p>{% endif %}
+    </section>
+</div>
+{% endblock %}

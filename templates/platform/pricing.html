@@ -1,0 +1,14 @@
+{% extends "platform/base.html" %}
+{% block content %}
+<div class="wrap">
+    <h1>Pricing</h1>
+    <p class="mt-3">Set up for free, then choose a plan when you are ready to open. We take no commission on your orders.</p>
+    {% if plans %}<ul class="plans">{% for plan in plans %}<li class="plan">{% include "platform/_plan.html" %}<a class="btn btn-brand" href="{% url 'start' %}">Start setting up</a></div></li>{% endfor %}</ul>
+    {% else %}<div class="empty"><h2>Plans are on their way</h2><p>Write to us and we will help you open.</p><a class="btn btn-brand" href="{% url 'contact' %}">Contact us</a></div>{% endif %}
+    <section class="bay notes">
+        <div><h2 class="h3">How you pay</h2><p>{% if can_pay_online %}By eSewa or Khalti, for a month or a year at a time.{% else %}We will tell you how to pay when you are ready to open.{% endif %} Plans never renew by themselves.</p></div>
+        <div><h2 class="h3">If a plan ends</h2><p>Your store stays open for three more days, then closes to customers. Nothing is deleted.</p></div>
+        <div><h2 class="h3">Changing plan</h2><p>Pay for the new plan at any time. It starts at once and adds to the days you have left.</p></div>
+    </section>
+</div>
+{% endblock %}

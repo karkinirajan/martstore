@@ -2,30 +2,36 @@
     <div class="wrap">
         <div class="cols">
             <div>
-                <h2>MartStore</h2>
-                <p>Groceries, household goods and everyday needs, delivered to your door or packed for you to collect.</p>
+                <h2>{{ store.name }}</h2>
+                <p>{{ store.tagline|default:"Groceries, household goods and everyday needs, delivered to your door or packed for you to collect." }}</p>
+                <address>
+                    {% if store.address %}{{ store.address }}, {% endif %}{{ store.city }}, {{ store.get_country_display }}
+                    {% if store.phone %}<br><a href="tel:{{ store.phone|cut:' ' }}">{{ store.phone }}</a>{% endif %}
+                    {% if store.email %}<br><a href="mailto:{{ store.email }}">{{ store.email }}</a>{% endif %}
+                </address>
+                {% if store.facebook or store.instagram or store.tiktok %}<p>{% if store.facebook %}<a href="{{ store.facebook }}" rel="noopener">Facebook</a> {% endif %}{% if store.instagram %}<a href="{{ store.instagram }}" rel="noopener">Instagram</a> {% endif %}{% if store.tiktok %}<a href="{{ store.tiktok }}" rel="noopener">TikTok</a>{% endif %}</p>{% endif %}
             </div>
             <div>
                 <h2>Shop</h2>
                 <ul>
                     <li><a href="{% url 'departments' %}">All departments</a></li>
                     <li><a href="{% url 'offers' %}">Offers</a></li>
-                    <li><a href="{% url 'search' %}?sort=new">New products</a></li>
+                    <li><a href="{% url 'search' %}?sort=new" rel="nofollow">New products</a></li>
                 </ul>
             </div>
             <div>
                 <h2>Help</h2>
                 <ul>
                     <li><a href="{% url 'track' %}">Track an order</a></li>
-                    <li><a href="{% url 'stores' %}">Stores and delivery areas</a></li>
-                    <li><a href="{% url 'about' %}">About MartStore</a></li>
+                    <li><a href="{% url 'stores' %}">Branches and delivery areas</a></li>
+                    <li><a href="{% url 'about' %}">About {{ store.name }}</a></li>
                 </ul>
             </div>
             <div>
                 <h2>Your account</h2>
                 <ul>
                     {% if user.is_authenticated %}
-                    {% if user.is_staff %}<li><a href="{% url 'staff_orders' %}">Staff</a></li>{% endif %}
+                    {% if is_team %}<li><a href="{% url 'staff_home' %}">Manage store</a></li>{% endif %}
                     <li><a href="{% url 'my_orders' %}">Orders and Club points</a></li>
                     <li><a href="{% url 'profile' %}">Profile</a></li>
                     <li><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="footer-button">Log out</button></form></li>
@@ -36,5 +42,6 @@
                 </ul>
             </div>
         </div>
+        <p class="footer-end"><a href="{{ platform_url }}/">Online store by MartSummit</a> <a href="{{ platform_url }}/privacy/">Privacy</a></p>
     </div>
 </footer>

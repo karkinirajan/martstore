@@ -1,0 +1,4 @@
+{% load store %}{% autoescape off %}{{ enquiry.name }}, {{ enquiry.email }}{% if enquiry.phone %}, {{ enquiry.phone }}{% endif %}
+
+{{ enquiry.message }}
+{% endautoescape %}

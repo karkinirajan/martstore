@@ -8,15 +8,18 @@ from django.utils.text import slugify
 
 from orders.models import Branch, Coupon, DeliveryArea
 from products.catalogue import parser
-from products.models import Brand, Category, Department, Product
+from products.models import Brand, Product
+from stores.models import Store
+from stores.scoping import use_store
+from stores.services import stock_shelves
 
 BRANCHES = [
-    ("MartStore Baneshwor", "New Baneshwor", "Kathmandu"),
-    ("MartStore Lazimpat", "Lazimpat Road", "Kathmandu"),
-    ("MartStore Kumaripati", "Kumaripati", "Lalitpur"),
-    ("MartStore Suryabinayak", "Araniko Highway", "Bhaktapur"),
-    ("MartStore Lakeside", "Lakeside Road", "Pokhara"),
-    ("MartStore Butwal", "Milan Chowk", "Butwal"),
+    ("Baneshwor", "New Baneshwor", "Kathmandu"),
+    ("Lazimpat", "Lazimpat Road", "Kathmandu"),
+    ("Kumaripati", "Kumaripati", "Lalitpur"),
+    ("Suryabinayak", "Araniko Highway", "Bhaktapur"),
+    ("Lakeside", "Lakeside Road", "Pokhara"),
+    ("Butwal", "Milan Chowk", "Butwal"),
 ]
 AREAS = [
     ("Kathmandu", 100, 2000),
@@ -55,12 +58,14 @@ def sample_stock(number):
 
 class Command(BaseCommand):
     help = (
-        "Load the MartStore range (2,000 products in 18 aisles) with sample prices and stock, "
-        "plus branches, delivery areas and coupons. Safe to run again: anything that already "
-        "exists is left alone unless --refresh is given."
+        "Fill a demonstration store with 2,000 products in 18 aisles at sample prices, plus "
+        "branches, delivery areas and coupons. Creates the store if it does not exist. Safe to "
+        "run again: anything already there is left alone unless --refresh is given."
     )
 
     def add_arguments(self, parser):
+        parser.add_argument("--store", default="demo", help="The store's web address (slug).")
+        parser.add_argument("--name", default="Demo Mart", help="Its name, if it is created.")
         parser.add_argument(
             "--refresh",
             action="store_true",
@@ -68,14 +73,22 @@ class Command(BaseCommand):
         )
 
     @transaction.atomic
-    def handle(self, *args, refresh=False, **options):
+    def handle(self, *args, store="demo", name="Demo Mart", refresh=False, **options):
+        shop, _ = Store.objects.get_or_create(
+            slug=store, defaults={"name": name, "city": "Kathmandu", "is_complimentary": True}
+        )
+        with use_store(shop):
+            self._fill(shop, refresh)
+
+    def _fill(self, shop, refresh):
         aisles = parser.load()
         brands = self._brands(aisles)
+        categories = stock_shelves(aisles)
         rows = [
             product
             for aisle in aisles
-            for category, shelf in self._categories(aisle)
-            for product in self._products(aisle, category, shelf, brands)
+            for shelf in aisle.shelves
+            for product in self._products(aisle, categories[shelf.name], shelf, brands)
         ]
         # Spread "date added" out so "Newest" does not list one aisle after another.
         existing = {p.slug: p for p in Product.objects.filter(slug__in=[r.slug for r in rows])}
@@ -101,12 +114,12 @@ class Command(BaseCommand):
                 ],
                 batch_size=200,
             )
-        self._shop_setup()
+        self._shop_setup(shop)
         self.stdout.write(
             self.style.SUCCESS(
                 f"{len(new)} products added, {refreshed} refreshed, "
                 f"{len(existing) - refreshed} left as they were. "
-                f"The store now has {Product.objects.count()} products."
+                f"{shop.name} now has {Product.objects.count()} products."
             )
         )
 
@@ -116,37 +129,6 @@ class Command(BaseCommand):
             [Brand(name=name, slug=slugify(name)) for name in sorted(names)], ignore_conflicts=True
         )
         return {brand.name: brand for brand in Brand.objects.filter(name__in=names)}
-
-    def _categories(self, aisle):
-        department, _ = Department.objects.update_or_create(
-            slug=slugify(aisle.name),
-            defaults={
-                "name": aisle.name,
-                "name_ne": aisle.name_ne,
-                "tagline": aisle.tagline,
-                "color": aisle.sign_colour,
-                "aisle": aisle.number,
-                "art": aisle.art,
-                "art_color": aisle.art_colour,
-                "art_accent": aisle.art_accent,
-            },
-        )
-        for position, shelf in enumerate(aisle.shelves, start=1):
-            face = shelf.items[0]
-            category, _ = Category.objects.update_or_create(
-                slug=slugify(shelf.name),
-                defaults={
-                    "department": department,
-                    "name": shelf.name,
-                    "name_ne": shelf.name_ne,
-                    "keywords": shelf.keywords,
-                    "position": position,
-                    "art": face.art,
-                    "art_color": face.colour,
-                    "art_accent": face.accent,
-                },
-            )
-            yield category, shelf
 
     def _products(self, aisle, category, shelf, brands):
         for item in shelf.items:
@@ -172,10 +154,10 @@ class Command(BaseCommand):
                 art_accent=item.accent,
             )
 
-    def _shop_setup(self):
-        for name, address, city in BRANCHES:
+    def _shop_setup(self, shop):
+        for place, address, city in BRANCHES:
             Branch.objects.get_or_create(
-                name=name,
+                name=f"{shop.name} {place}",
                 defaults={"address": address, "city": city, "hours": "Every day, 7 am to 9 pm"},
             )
         for name, fee, free_over in AREAS:

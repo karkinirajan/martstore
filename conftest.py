@@ -1,8 +1,29 @@
 import pytest
+from django.conf import settings
 from django.contrib.auth.models import User
+from django.core.cache import cache
+from django.test import Client
+from django.utils import timezone
 
 from orders.models import Branch, DeliveryArea
 from products.models import Brand, Category, Department, Product
+from stores.models import CustomDomain, Membership, Role, Store
+from stores.scoping import use_store
+
+
+@pytest.fixture(autouse=True)
+def store(db):
+    """The store that the test client's own host, ``testserver``, belongs to."""
+    # A unittest class runs this fixture once per test but undoes it once per class.
+    shop, _ = Store.objects.get_or_create(
+        slug="testmart",
+        defaults={"name": "Test Mart", "city": "Kathmandu", "is_complimentary": True},
+    )
+    CustomDomain.objects.get_or_create(
+        store=shop, name="testserver", defaults={"verified_at": timezone.now()}
+    )
+    with use_store(shop):
+        yield shop
 
 
 @pytest.fixture
@@ -49,8 +70,42 @@ def shopper(db):
 
 
 @pytest.fixture
-def clerk(db):
-    return User.objects.create_user("clerk", "clerk@example.com", "pw-12345-xyz", is_staff=True)
+def platform():
+    """A visitor on the platform's own site."""
+    return Client(headers={"host": settings.MARTSUMMIT_DOMAIN})
+
+
+@pytest.fixture(autouse=True)
+def fresh_limits():
+    cache.clear()
+
+
+@pytest.fixture
+def hire(store):
+    """Create a user with a role in the store."""
+
+    def make(role, name=None, shop=store):
+        name = name or role.value
+        user = User.objects.create_user(name, f"{name}@example.com", "pw-12345-xyz")
+        Membership.objects.create(store=shop, user=user, role=role)
+        return user
+
+    return make
+
+
+@pytest.fixture
+def clerk(hire):
+    return hire(Role.STAFF, "clerk")
+
+
+@pytest.fixture
+def manager(hire):
+    return hire(Role.MANAGER)
+
+
+@pytest.fixture
+def owner(hire):
+    return hire(Role.OWNER)
 
 
 @pytest.fixture
@@ -61,5 +116,5 @@ def kathmandu(db):
 @pytest.fixture
 def branch(db):
     return Branch.objects.create(
-        name="MartStore Test", address="Road 1", city="Kathmandu", hours="7"
+        name="Test Mart Branch", address="Road 1", city="Kathmandu", hours="7"
     )

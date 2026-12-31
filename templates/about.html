@@ -1,17 +1,19 @@
 {% extends "base.html" %}
+{% load store %}
 {% block title %}About{% endblock %}
 {% block content %}
 <div class="wrap--narrow prose">
-    <h1>About MartStore</h1>
-    <p>MartStore is a full supermarket you can shop from home: vegetables and dal, momo and noodles, school copies, puja items, kitchen steel and small appliances.</p>
+    <h1>About {{ store.name }}</h1>
+    {% if store.about %}{{ store.about|linebreaks }}{% else %}<p>{{ store.name }} is a shop in {{ store.city }} that you can use from home. Order online, then choose home delivery or collect your shopping.</p>{% endif %}
     <h2>How an order works</h2>
     <ol>
         <li>Fill your cart, then choose home delivery or store pickup and a time that suits you.</li>
         <li>We confirm the order and pack it. You can cancel any time before it is packed.</li>
         <li>You pay when you receive it: cash, card machine, or a wallet or bank QR.</li>
     </ol>
-    <h2>MartStore Club</h2>
-    <p>Every account is a Club account. You earn 1 point for each Rs. 100 of goods once an order is completed, and each point takes Rs. 1 off a later order. Points do not pay for delivery.</p>
+    <h2>{{ store.name }} Club</h2>
+    <p>Every account is a Club account. You earn 1 point for each {{ 100|money }} of goods once an order is completed, and each point takes {{ 1|money }} off a later order. Points do not pay for delivery.</p>
+    {% if store.policies %}<h2>Returns and other policies</h2>{{ store.policies|linebreaks }}{% endif %}
     <p><a class="btn btn-brand" href="{% url 'departments' %}">Shop by department</a></p>
 </div>
 {% endblock %}

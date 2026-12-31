@@ -295,10 +295,13 @@ def test_buy_again_skips_what_is_gone(client, rice, make_product, details, shopp
     assert client.get(reverse("my_orders")).status_code == 200
 
 
-def test_admin_cannot_edit_order_money(admin_client, rice, client, details):
+def test_admin_cannot_edit_order_money(platform, admin_user, rice, client, details):
     put(client, rice, "1")
     buy(client, details)
     order = Order.objects.get()
-    url = reverse("admin:orders_order_change", args=[order.pk])
-    assert admin_client.get(url).status_code == 200
-    assert 'name="total"' not in admin_client.get(url).content.decode()
+    url = f"/admin/orders/order/{order.pk}/change/"
+    assert client.get(url).status_code == 404  # only on the platform's own site
+    platform.force_login(admin_user)
+    page = platform.get(url)
+    assert page.status_code == 200
+    assert 'name="total"' not in page.content.decode()

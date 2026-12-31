@@ -7,11 +7,11 @@
         <button aria-pressed="{% if product.pk in wished_ids %}true{% else %}false{% endif %}" aria-label="Save {{ product.name }} to my list">{% icon "heart" %}</button>
     </form>
     <div class="rail">
-        <span class="ticket {% if product.saving %}ticket--offer{% endif %}">{{ product.price|rupees }}{% if product.saving %} <s><span class="visually-hidden">Usual price </span>{{ product.mrp|rupees }}</s>{% endif %}</span>
+        <span class="ticket {% if product.saving %}ticket--offer{% endif %}">{{ product.price|money }}{% if product.saving %} <s><span class="visually-hidden">Usual price </span>{{ product.mrp|money }}</s>{% endif %}</span>
     </div>
     <div class="item-body">
         <h3 class="item-name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
-        <p class="item-size">{{ product.unit_size }}{% with unit=product.unit_price %}{% if unit %} ({{ unit.0|rupees }} per {{ unit.1 }}){% endif %}{% endwith %}{% if product.is_low %}<span class="low">Only {{ product.quantity }} left</span>{% endif %}</p>
+        <p class="item-size">{{ product.unit_size }}{% with unit=product.unit_price %}{% if unit %} ({{ unit.0|money }} per {{ unit.1 }}){% endif %}{% endwith %}{% if product.is_low %}<span class="low">Only {{ product.quantity }} left</span>{% endif %}</p>
         {% if product.in_stock %}{% include "partials/adder.html" %}{% else %}<button class="btn btn-plain adder" disabled>Out of stock</button>{% endif %}
     </div>
 </li>

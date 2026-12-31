@@ -1,15 +1,71 @@
 from django.contrib import messages
+from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
+from stores import throttle
+
 from .forms import ProfileUpdateForm, UserRegisterForm, UserUpdateForm
+
+TRIES_PER_NAME = 8  # wrong passwords in 15 minutes, for one visitor and user name
+TRIES_PER_VISITOR = 40  # and for one visitor over all names; an office may share an address
+SIGN_UPS = 20  # new accounts from one address in an hour
+
+
+class LoginView(auth_views.LoginView):
+    """Django's login with a limit on wrong passwords."""
+
+    template_name = "users/login.html"
+
+    def _who(self):
+        visitor = throttle.visitor_address(self.request)
+        return visitor, f"{visitor}|{self.request.POST.get('username', '').strip().lower()}"
+
+    def post(self, request, *args, **kwargs):
+        visitor, name = self._who()
+        if throttle.too_many("login", name, TRIES_PER_NAME) or throttle.too_many(
+            "login-all", visitor, TRIES_PER_VISITOR
+        ):
+            messages.error(request, "Too many wrong passwords. Wait 15 minutes and try again.")
+            context = self.get_context_data(form=self.get_form_class()(request))
+            return self.render_to_response(context, status=429)
+        return super().post(request, *args, **kwargs)
+
+    def form_invalid(self, form):
+        visitor, name = self._who()
+        throttle.count("login", name, minutes=15)
+        throttle.count("login-all", visitor, minutes=15)
+        return super().form_invalid(form)
+
+    def form_valid(self, form):
+        throttle.forget("login", self._who()[1])
+        return super().form_valid(form)
+
+
+class PasswordResetView(auth_views.PasswordResetView):
+    """Django's reset with a limit, so nobody can flood an inbox."""
+
+    template_name = "users/password_reset.html"
+
+    def form_valid(self, form):
+        visitor = throttle.visitor_address(self.request)
+        if not throttle.too_many("reset", visitor, 10):
+            throttle.count("reset", visitor, minutes=60)
+            return super().form_valid(form)
+        messages.error(self.request, "Too many requests. Wait an hour and try again.")
+        return redirect("password_reset")
 
 
 def register(request):
     if request.method == "POST":
+        visitor = throttle.visitor_address(request)
+        if throttle.too_many("register", visitor, SIGN_UPS):
+            messages.error(request, "Too many new accounts from here. Try again in an hour.")
+            return redirect("register")
         form = UserRegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
+            throttle.count("register", visitor, minutes=60)
             messages.success(request, f"Account created for {user.username}. You can sign in now.")
             return redirect("login")
     else:

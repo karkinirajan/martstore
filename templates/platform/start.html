@@ -1,0 +1,13 @@
+{% extends "platform/base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+<div class="wrap"><section class="panel"><h1>Open a store</h1>
+    <p>Setting up is free. Only your team can see the store until you choose a plan.</p>
+    <form method="post" novalidate data-once>{% csrf_token %}
+        <h2 class="h4 mb-3">Your store</h2>{{ store_form|crispy }}
+        {% if owner_form %}<h2 class="h4 mt-4 mb-3">Your account</h2><p>Already have one? <a href="{% url 'login' %}?next={% url 'start' %}">Log in first</a>.</p>{{ owner_form|crispy }}{% endif %}
+        <p>By opening a store you agree to the <a href="{% url 'terms' %}">terms</a> and <a href="{% url 'privacy' %}">privacy notice</a>.</p>
+        <button class="btn btn-brand btn-lg">Open my store</button>
+    </form>
+</section></div>
+{% endblock %}

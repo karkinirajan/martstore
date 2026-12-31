@@ -8,7 +8,7 @@ urlpatterns = [
     path("profile/", user_views.profile, name="profile"),
     path(
         "login/",
-        auth_views.LoginView.as_view(template_name="users/login.html"),
+        user_views.LoginView.as_view(),
         name="login",
     ),
     path(
@@ -18,7 +18,7 @@ urlpatterns = [
     ),
     path(
         "password-reset/",
-        auth_views.PasswordResetView.as_view(template_name="users/password_reset.html"),
+        user_views.PasswordResetView.as_view(),
         name="password_reset",
     ),
     path(

@@ -12,7 +12,7 @@
         <td>{{ order.name }}<br>{{ order.phone }}</td>
         <td>{% if order.is_pickup %}Pickup: {{ order.branch }}{% else %}{{ order.address }}, {{ order.area }}{% endif %}</td>
         <td>{{ order.date|date:"D j M" }}<br>{{ order.get_slot_display }}</td>
-        <td class="num">{{ order.item_count }}</td><td class="num">{{ order.total|rupees }}</td>
+        <td class="num">{{ order.item_count }}</td><td class="num">{{ order.total|money }}</td>
         <td><span class="status status--{{ order.status }}">{{ order.get_status_display }}</span></td>
         <td>{% if order.next_status %}<div class="actions">
             <form method="post" action="{% url 'staff_order_move' order.number %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-brand" name="status" value="{{ order.next_status }}">Mark {{ order.next_status.label|lower }}</button></form>

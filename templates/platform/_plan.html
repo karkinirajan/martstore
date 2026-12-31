@@ -1,0 +1,8 @@
+{% load store humanize %}<div class="plan-top"><h3>{{ plan.name }}</h3><p>{{ plan.summary }}</p></div>
+<div class="rail"><span class="ticket">{{ plan.monthly_price|money:"NPR" }} <small>a month</small></span></div>
+<div class="plan-body"><ul>
+    <li>{{ plan.yearly_price|money:"NPR" }} if you pay for a year</li>
+    <li>{% if plan.max_products %}Up to {{ plan.max_products|intcomma }} products{% else %}No limit on products{% endif %}</li>
+    <li>{% if plan.max_team %}{{ plan.max_team }} people in your team{% else %}No limit on your team{% endif %}</li>
+    <li>{% if plan.custom_domain %}Your own domain, or a MartSummit address{% else %}A MartSummit address{% endif %}</li>
+</ul>

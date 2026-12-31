@@ -10,7 +10,7 @@
     <div class="till">
         <div>
             <div class="scroll-x"><table class="plain-table"><thead><tr><th>Item</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>
-            {% for item in items %}<tr><td>{% if item.product %}<a href="{{ item.product.get_absolute_url }}">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}, {{ item.unit_size }}</td><td class="num">{{ item.price|rupees }}</td><td class="num">{{ item.quantity }}</td><td class="num">{{ item.total|rupees }}</td></tr>{% endfor %}
+            {% for item in items %}<tr><td>{% if item.product %}<a href="{{ item.product.get_absolute_url }}">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}, {{ item.unit_size }}</td><td class="num">{{ item.price|money }}</td><td class="num">{{ item.quantity }}</td><td class="num">{{ item.total|money }}</td></tr>{% endfor %}
             </tbody></table></div>
             <h2 class="mt-4 mb-2">{{ order.get_method_display }}</h2>
             <dl class="facts">
@@ -24,15 +24,15 @@
         <aside class="bill" aria-label="Bill">
             <h2>Bill</h2>
             <dl>
-                <dt>Goods</dt><dd>{{ order.goods_total|rupees }}</dd>
-                {% if order.coupon_discount %}<dt>Coupon {{ order.coupon_code }}</dt><dd class="off">-{{ order.coupon_discount|rupees }}</dd>{% endif %}
-                {% if order.points_used %}<dt>Club points</dt><dd class="off">-{{ order.points_used|rupees }}</dd>{% endif %}
-                <dt>Delivery</dt><dd>{% if order.delivery_fee %}{{ order.delivery_fee|rupees }}{% else %}Free{% endif %}</dd>
-                <dt class="grand">Total</dt><dd class="grand">{{ order.total|rupees }}</dd>
+                <dt>Goods</dt><dd>{{ order.goods_total|money }}</dd>
+                {% if order.coupon_discount %}<dt>Coupon {{ order.coupon_code }}</dt><dd class="off">-{{ order.coupon_discount|money }}</dd>{% endif %}
+                {% if order.points_used %}<dt>Club points</dt><dd class="off">-{{ order.points_used|money }}</dd>{% endif %}
+                <dt>Delivery</dt><dd>{% if order.delivery_fee %}{{ order.delivery_fee|money }}{% else %}Free{% endif %}</dd>
+                <dt class="grand">Total</dt><dd class="grand">{{ order.total|money }}</dd>
             </dl>
             <div class="no-print d-grid gap-2">
                 <form method="post" action="{% url 'order_again' order.number %}">{% csrf_token %}<button class="btn btn-brand">Buy these again</button></form>
-                <button class="btn btn-plain" type="button" onclick="window.print()">Print bill</button>
+                <button class="btn btn-plain" type="button" data-print>Print bill</button>
                 {% if order.can_cancel %}<form method="post" action="{% url 'order_cancel' order.number %}" data-confirm="Cancel this order?">{% csrf_token %}<button class="btn btn-plain">Cancel order</button></form>{% endif %}
             </div>
         </aside>

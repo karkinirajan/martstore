@@ -1,0 +1,8 @@
+{% extends "platform/base.html" %}
+{% block content %}
+<div class="wrap--narrow questions">
+    <h1 class="mb-3">Questions and answers</h1>
+    {% for question, answer in questions %}<details {% if forloop.first %}open{% endif %}><summary>{{ question }}</summary><p>{{ answer }}</p></details>{% endfor %}
+    <p class="mt-4">Something else? <a href="{% url 'contact' %}">Write to us</a>.</p>
+</div>
+{% endblock %}
