@@ -1,41 +1,31 @@
-# MartStore
+# MartSummit
 
-An online supermarket for Nepal: 18 aisles, 2,000 products, a cart and checkout, order tracking, and the staff screens to run it.
+Online stores for marts and shops in Nepal and beyond. Each mart opens its own store, with its own web address, products, prices, orders, team, logo and colour.
 
-## Contents
+![MartSummit](brand/social/share-card.png)
 
-1. [Features](#features)
-2. [Stack](#stack)
-3. [Quickstart](#quickstart)
-4. [The product range](#the-product-range)
-5. [Configuration](#configuration)
-6. [Testing](#testing)
-7. [Project structure](#project-structure)
-8. [Deployment](#deployment)
-9. [License](#license)
+## What it does
 
-## Features
+**For a mart**
 
-**Shopping**
+- A store at `name.<your domain>`, or on the mart's own domain with an automatic certificate.
+- 18 departments in English and Nepali ready on day one, and a search that knows local words (`chamal`, `chiya`, `sabun`).
+- Products by hand or by CSV, coupons, delivery areas with fees, branches for pickup, loyalty points, reviews and saved lists.
+- Orders that move one step at a time, stock that follows them, and emails to the customer and the store.
+- A team with three roles: staff, manager and owner.
+- Its own currency and time zone.
 
-- Departments and categories in English and Nepali, and a search that knows local words (`chamal`, `chiya`, `sabun`) and suggests products as you type.
-- Filters for brand, price, offers and stock, kept in the URL; prices per kg, sizes and related products.
-- Cart, coupons, home delivery by area or store pickup, and time slots up to seven days ahead.
-- Guest checkout, order tracking by order number and phone, cancellation before packing, buy again, printable bill.
-- MartStore Club: 1 point for each Rs. 100 of goods on completed orders, worth Rs. 1 each.
-- Saved list, and reviews from customers whose order was completed.
+**For the platform**
 
-**Running the store**
+- A site that explains MartSummit, shows the plans and opens a store in one form.
+- Subscriptions by month or year through eSewa and Khalti, each checked with the gateway's server.
+- One admin for stores, plans, payments and messages.
 
-- Orders (`/staff/orders/`): move each order one step at a time, or cancel it and return its stock.
-- Inventory (`/inventory/`): search, low and out-of-stock views. Staff can look; only superusers can add, edit or delete.
-- Django admin (`/admin/`): stores, delivery areas, coupons, departments and brands.
+**For search engines**
 
-Payment is on delivery or pickup (cash, wallet QR or card machine). There is no online payment gateway.
+- A title, description, canonical address, share card and structured data for public pages, and a sitemap, robots file and app manifest for each store.
 
-## Stack
-
-Python 3.13, Django 5.2 LTS, Bootstrap 5 via django-crispy-forms, Pillow, WhiteNoise, gunicorn; SQLite by default or PostgreSQL via `DJANGO_DATABASE_URL`. Exact versions are in `uv.lock`.
+A mart's customers pay on delivery or pickup. MartSummit takes no payment from them.
 
 ## Quickstart
 
@@ -45,71 +35,33 @@ Requires [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/karkinirajan/martstore.git
 cd martstore
 uv sync --frozen
-export DJANGO_DEBUG=true      # local work only; the secret key falls back to a dev value
+export DJANGO_DEBUG=true
 uv run python manage.py migrate
-uv run python manage.py seed_store    # 2,000 products, stores, delivery areas and coupons
+uv run python manage.py seed_plans
+uv run python manage.py seed_store      # a demonstration store with 2,000 products
 uv run python manage.py createsuperuser
 uv run python manage.py runserver
 ```
 
-The app reads real environment variables (it does not load `.env` itself); `.env.example` lists the names.
+| Address | What it is |
+|---|---|
+| <http://localhost:8000> | the MartSummit site, sign-up and `/admin/` |
+| <http://demo.localhost:8000> | the demonstration store |
 
-## The product range
+## Documentation
 
-`seed_store` reads `products/catalogue/shelves/`, one text file per aisle. Each line is a product with its variants, sizes and prices:
+1. [How it works](docs/01-how-it-works.md)
+2. [Development](docs/02-development.md)
+3. [Running a store](docs/03-running-a-store.md)
+4. [Running the platform](docs/04-running-the-platform.md)
+5. [Deployment](docs/05-deployment.md)
+6. [Configuration](docs/06-configuration.md)
+7. [Search engines](docs/07-search-engines.md)
+8. [Brand guide](docs/08-brand-guide.md)
+9. [Launch checklist](docs/09-launch-checklist.md)
 
-```
-Wai Wai | Instant Noodles, {Chicken, Vegetable} | 75 g=25, 5 x 75 g=120 | packet red gold
-```
-
-Running it again adds only what is missing, so staff changes to prices and stock are kept. `seed_store --refresh` resets the seeded products to the files.
-
-**The seeded data is sample data.** Prices, stock, offers, stores, opening hours, delivery fees and coupons are made up for the demo, and brand names belong to their owners. Replace them before real use. Alcohol and tobacco are left out because selling them needs an age check.
-
-Pictures are drawings from one SVG file, coloured per product. Upload an image on the product form to replace one.
-
-## Configuration
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `DJANGO_SECRET_KEY` | required unless `DJANGO_DEBUG=true` | startup fails without it in production |
-| `DJANGO_DEBUG` | `false` | debug mode |
-| `DJANGO_ALLOWED_HOSTS` | `127.0.0.1,localhost` | comma-separated hosts |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | empty | comma-separated origins |
-| `DJANGO_DATABASE_URL` | local SQLite file | any dj-database-url URL |
-| `DJANGO_EMAIL_*` | console backend | SMTP settings |
-
-When `DJANGO_DEBUG=false` the app enables HTTPS redirect, secure cookies and HSTS.
-
-## Testing
-
-```bash
-uv run pytest -q
-uv run ruff check . && uv run ruff format --check .
-```
-
-The tests cover the catalogue, storefront, cart, checkout, orders, inventory and accounts. They use `martstore.settings_test` (in-memory SQLite, temporary media); set `TEST_DATABASE_URL` to run them on PostgreSQL. CI: `.github/workflows/ci.yml`.
-
-## Project structure
-
-```
-martstore/               settings, root URLs, WSGI/ASGI, static files
-products/                the range and the shop floor
-  catalogue/             parser and one text file per aisle
-  management/commands/   seed_store
-  views/                 storefront, account, inventory
-orders/                  cart, pricing, checkout, orders, points
-users/                   accounts and profiles
-templates/
-  store/  orders/  staff/  partials/
-```
-
-## Deployment
-
-`Procfile` runs `gunicorn martstore.wsgi:application`. Set `DJANGO_DEBUG=false`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` and `DJANGO_DATABASE_URL`, then run `migrate` and `collectstatic --noinput`.
-
-The Python package was renamed from `flexylite` to `martstore`. A host that sets `DJANGO_SETTINGS_MODULE=flexylite.settings` or starts `flexylite.wsgi` must be updated.
+Changes and upgrade steps are in [VERSIONS.md](VERSIONS.md).
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE). Bootstrap and the Baloo 2 and Mukta fonts keep their own licences, in `martsummit/static/vendor/`.
