@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load store crispy_forms_tags %}
+{% block title %}{{ product.name }}, {{ product.unit_size }}{% endblock %}
+{% block description %}{{ product.description }}{% endblock %}
+{% block extra_head %}<script type="application/ld+json">{{ structured_data }}</script>{% endblock %}
+{% block content %}
+<div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="{% url 'departments' %}">Departments</a>
+        <span><a href="{{ product.category.department.get_absolute_url }}">{{ product.category.department.name }}</a></span>
+        <span><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></span>
+    </nav>
+    <div class="pdp">
+        <div class="{% if not product.in_stock %}is-out{% endif %}">
+            <div class="pdp-face">{% pack product %}</div>
+            <div class="rail"><span class="ticket {% if product.saving %}ticket--offer{% endif %}">{{ product.price|rupees }}{% if product.saving %} <s><span class="visually-hidden">Usual price </span>{{ product.mrp|rupees }}</s>{% endif %}</span></div>
+        </div>
+        <div class="pdp-info">
+            <h1>{{ product.name }}</h1>
+            <p>{{ product.unit_size }}{% with unit=product.unit_price %}{% if unit %}, {{ unit.0|rupees }} per {{ unit.1 }}{% endif %}{% endwith %}{% if product.saving %}. <b class="off">You save {{ product.saving|rupees }}</b>{% endif %}</p>
+            {% if rating.count %}<p><a href="#reviews" class="text-decoration-none">{% stars rating.average %} {{ rating.average|floatformat:1 }} from {{ rating.count }} review{{ rating.count|pluralize }}</a></p>{% endif %}
+            {% if sizes|length > 1 %}
+            <div><h2 class="h5">Size</h2><ul class="chips mt-2">{% for size in sizes %}<li><a class="chip" href="{{ size.get_absolute_url }}" {% if size.pk == product.pk %}aria-current="page"{% endif %}>{{ size.unit_size }}, {{ size.price|rupees }}</a></li>{% endfor %}</ul></div>
+            {% endif %}
+            {% if not product.in_stock %}<p class="stock stock--out">Out of stock</p>{% elif product.is_low %}<p class="stock stock--low">Only {{ product.quantity }} left</p>{% else %}<p class="stock">In stock</p>{% endif %}
+            <div class="pdp-buy">
+                {% if product.in_stock %}{% include "partials/adder.html" with big=True %}{% endif %}
+                <form method="post" action="{% url 'wishlist_toggle' product.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-plain">{% icon "heart" %}{% if product.pk in wished_ids %}Remove from my list{% else %}Save to my list{% endif %}</button></form>
+            </div>
+            <p>{{ product.description }}</p>
+            <dl class="facts">
+                {% if product.brand %}<dt>Brand</dt><dd><a href="{% url 'search' %}?brand={{ product.brand.slug }}">{{ product.brand.name }}</a></dd>{% endif %}
+                <dt>In the store</dt><dd>{{ product.location }}</dd>
+                <dt>Product code</dt><dd>{{ product.p_sku }}</dd>
+            </dl>
+        </div>
+    </div>
+    {% if related %}
+    <section class="bay">
+        <div class="bay-head"><h2>From the same shelf</h2><a href="{{ product.category.get_absolute_url }}">See all {{ product.category.name }}</a></div>
+        <ul class="shelf shelf--row" tabindex="0" aria-label="From the same shelf">{% for product in related %}{% include "partials/item.html" %}{% endfor %}</ul>
+    </section>
+    {% endif %}
+    <section class="bay" id="reviews">
+        <h2>Reviews</h2>
+        {% if review_form %}
+        <form class="my-3" style="max-width: 34rem" method="post" action="{% url 'review' product.pk %}">{% csrf_token %}{{ review_form|crispy }}<button class="btn btn-brand">{% if my_review %}Update review{% else %}Save review{% endif %}</button></form>
+        {% endif %}
+        {% for review in reviews %}
+        <article class="order-row"><div>{% stars review.rating %}<p>{{ review.comment }}</p><p class="muted">{{ review.user.username }}, {{ review.created_at|date:"j M Y" }}</p></div></article>
+        {% empty %}<p class="muted mt-2">No reviews yet. You can review this product after an order of it is completed.</p>{% endfor %}
+    </section>
+</div>
+{% endblock %}

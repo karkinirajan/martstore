@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Track an order{% endblock %}
+{% block content %}
+<div class="wrap"><section class="panel"><h1>Track an order</h1><p>Your order number starts with MS.</p><form method="post" novalidate>{% csrf_token %}{{ form|crispy }}<button class="btn btn-brand btn-lg">Track order</button></form></section></div>
+{% endblock %}

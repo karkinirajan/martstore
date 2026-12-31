@@ -1,0 +1,42 @@
+@ Meat, Fish & Frozen | मासु, माछा र फ्रोजन | fish sky pink | #a62a3a | 5 | Fresh cuts, fish, momo and freezer food
+
+# Fresh Meat | ताजा मासु | meattray | masu khasi kukhura buff sungur
+> Refrigerate at once and cook within a day.
+- | Chicken, {Curry Cut, Boneless, Drumstick, Breast, Wings, Mince} | 500 g=290, 1 kg=560 | meattray pink
+- | Whole Chicken, {Broiler, Local, Giriraj} | 1 kg=480 | drumstick tan
+- | Mutton, {Curry Cut, Boneless, Mince, Leg} | 500 g=760, 1 kg=1490 | meattray maroon
+- | Buff, {Boneless, Mince, Sukuti Cut} | 500 g=340, 1 kg=660 | meattray maroon
+- | Pork, {Belly, Curry Cut, Ribs} | 500 g=360, 1 kg=700 | meattray pink
+
+# Fish & Seafood | माछा | fish | machha rohu trout jhinge
+> Keep chilled and cook the same day.
+- | {Rohu, Catla, Common Carp (Naini), Pangasius} Curry Cut | 500 g=260, 1 kg=500 | fish grey
+- | Rainbow Trout | 500 g=690, 1 kg=1350 | fish sky pink
+- | {Salmon, Basa} Fillet | 250 g=620, 500 g=1190 | fish orange
+- | Frozen Prawns, {Medium, Jumbo} | 250 g=480, 500 g=930 | freezerbag orange
+- | Dried Fish, {Sidra, Small Prawn} | 100 g=140, 250 g=330 | clearbag tan
+
+# Sausages & Cold Cuts | ससेज | sausage | sosej salami ham bacon
+> Keep refrigerated; finish within three days of opening.
+Valley Cold Store | {Chicken, Buff, Pork} Sausage | 250 g=230, 500 g=440 | sausage maroon
+- | {Chicken, Buff, Pork} Salami | 200 g=240 | meattray pink
+- | {Smoked Bacon, Cooked Ham} | 200 g=390 | meattray red
+
+# Frozen Momo & Snacks | फ्रोजन मम र खाजा | freezerbag | momo mo:mo nugget
+> Keep frozen; cook straight from the freezer.
+- | Frozen Momo, {Chicken, Buff, Vegetable, Paneer, Pork} | 20 pcs=260, 50 pcs=610 | freezerbag blue
+- | {Chicken Nuggets, Chicken Popcorn, Chicken Patty, Fish Finger} | 250 g=290, 500 g=560 | freezerbag orange
+- | Frozen {French Fries, Potato Wedges, Smileys} | 500 g=260, 1 kg=490 | freezerbag yellow red
+- | {Spring Roll, Samosa, Veg Patty} | 10 pcs=230 | freezerbag green
+- | Frozen Paratha, {Plain, Aloo, Onion} | Pack of 5=190 | freezerbag tan
+
+# Frozen Vegetables | फ्रोजन तरकारी | freezerbag | matar kerau
+> Do not refreeze once thawed.
+- | Frozen {Green Peas, Mixed Vegetables, Sweet Corn} | 500 g=160, 1 kg=310 | freezerbag green
+
+# Ice Cream | आइसक्रिम | icecream | barf kulfi
+> Keep frozen below minus 18 °C.
+DDC | Ice Cream, {Vanilla, Strawberry, Chocolate} | 500 ml=230, 1 L=430 | icecream blue
+Nirula's | Ice Cream, {Butterscotch, Black Currant, Mango} | 500 ml=390, 1 L=740 | icecream maroon
+- | Kulfi Stick, {Malai, Pista} | 1 pc=60 | icelolly cream
+- | Ice Lolly, {Orange, Mango, Cola} | 1 pc=30 | icelolly orange

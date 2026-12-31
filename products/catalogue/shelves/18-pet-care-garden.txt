@@ -1,0 +1,38 @@
+@ Pet Care & Garden | घरपालुवा जनावर र बगैंचा | petbowl red white | #56702a | 18 | Food, litter and grooming, plus seeds and pots
+
+# Dog Food | कुकुरको आहार | petbag | kukur pedigree
+> Give fresh water with dry food and change foods gradually.
+Pedigree | Adult Dry Food, {Chicken & Vegetables, Meat & Rice} | 1.2 kg=790, 3 kg=1790, 10 kg=5490 | petbag yellow red
+Pedigree | Puppy Dry Food, {Chicken & Milk, Meat & Milk} | 1.2 kg=840, 3 kg=1890 | petbag yellow blue
+Pedigree | Gravy Pouch, {Chicken, Lamb} | 80 g=80, 12 x 80 g=920 | pouch yellow red
+- | Dog Treats, {Chicken Jerky, Milk Bone, Yak Chew} | 100 g=290 | pouch brown
+
+# Cat Food & Litter | बिरालोको आहार | petbag | biralo whiskas
+> Store dry food in a sealed bin.
+Whiskas | Adult Dry Food, {Ocean Fish, Tuna, Chicken} | 480 g=390, 1.2 kg=890 | petbag purple
+Whiskas | Kitten Dry Food, {Ocean Fish, Chicken} | 450 g=410 | petbag purple pink
+Whiskas | Gravy Pouch, {Tuna, Chicken, Salmon} | 80 g=80, 12 x 80 g=920 | pouch purple
+- | Cat Litter, {Bentonite, Lavender} | 5 kg=790, 10 kg=1490 | petbag grey sky
+
+# Fish & Bird Feed | माछा र चराको दाना | clearbag | dana chara
+> Feed small amounts.
+- | Aquarium Fish Food, {Flakes, Pellets} | 50 g=140, 100 g=250 | jar orange
+- | Bird Seed, {Parrot Mix, Budgie Mix} | 500 g=190, 1 kg=360 | clearbag leaf
+
+# Pet Grooming & Gear | घरपालुवा सामान | petbowl | pet shampoo leash patta
+> Measure your pet's neck before choosing a collar.
+- | Pet Shampoo, {Neem, Aloe} | 200 ml=290, 500 ml=590 | shampoo leaf
+- | Pet {Steel Bowl, Plastic Bowl, Travel Bowl} | 1 pc=290 | petbowl red
+- | Dog {Collar, Leash, Harness} | S/M/L=490 | rope red
+- | {Rope Toy, Rubber Ball, Feather Wand} | 1 pc=240 | ball leaf
+- | {Grooming Brush, Nail Clipper} | 1 pc=350 | toothbrush teal
+- | Pet Bed | M=1490, L=2190 | bedding grey
+
+# Seeds & Pots | बीउ र गमला | seedpack | biu gamala mal
+> Sow at the season shown on the packet.
+- | Vegetable Seeds, {Tomato, Rayo, Coriander, Radish, Chilli, Cucumber} | 1 packet=50 | seedpack green
+- | Flower Seeds, {Marigold, Sunflower, Petunia} | 1 packet=60 | seedpack pink
+- | Clay Pot | 6 inch=120, 8 inch=190, 10 inch=290 | flowerpot orange leaf
+- | Plastic Pot, {White, Terracotta} | 6 inch=90, 8 inch=140 | flowerpot white leaf
+- | {Potting Mix, Vermicompost, Cocopeat} | 2 kg=160, 5 kg=360 | petbag brown leaf
+- | {Hand Trowel, Watering Can, Garden Gloves, Pruning Shears} | 1 pc=350 | trowel green

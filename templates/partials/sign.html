@@ -1,0 +1,5 @@
+{% load store %}
+<li><a class="sign" style="--sign: {{ aisle.color }}" href="{{ aisle.get_absolute_url }}">
+    <span><span class="sign-aisle">Aisle {{ aisle.aisle }}</span><strong>{{ aisle.name }}</strong><span class="ne" lang="ne">{{ aisle.name_ne }}</span></span>
+    {% art aisle %}
+</a></li>

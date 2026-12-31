@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load store %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="wrap">
+    {% if department %}
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'departments' %}">Departments</a>{% if category %}<span><a href="{{ department.get_absolute_url }}">{{ department.name }}</a></span>{% endif %}<span aria-current="page">{{ title }}</span></nav>
+    <div class="aisle-head" style="--sign: {{ department.color }}">
+        <div><h1>{{ title }}</h1><p><span class="ne" lang="ne">{% if category %}{{ category.name_ne }}{% else %}{{ department.name_ne }}{% endif %}</span><br>{% if category %}Aisle {{ department.aisle }}{% else %}{{ department.tagline }}{% endif %}</p></div>
+        {% if category %}{% art category %}{% else %}{% art department %}{% endif %}
+    </div>
+    <ul class="chips">
+        <li><a class="chip" href="{{ department.get_absolute_url }}" {% if not category %}aria-current="page"{% endif %}>All</a></li>
+        {% for c in department.categories.all %}<li><a class="chip" href="{% url 'category' department.slug c.slug %}" {% if c.pk == category.pk %}aria-current="page"{% endif %}>{{ c.name }}</a></li>{% endfor %}
+    </ul>
+    {% else %}
+    <h1>{{ title }}</h1>
+    {% if is_offers %}<ul class="coupons">{% for coupon in coupons %}<li><b>{{ coupon.code }}</b>{{ coupon.description }}</li>{% endfor %}</ul>{% endif %}
+    {% endif %}
+    <div class="floor">
+        <form id="filter-form" method="get">
+        {% if search_text %}<input type="hidden" name="q" value="{{ search_text }}">{% endif %}
+        <details class="filters" open>
+            <summary>{% icon "filter" %}Filters{% if listing.filter_count %} ({{ listing.filter_count }}){% endif %}</summary>
+            <fieldset>
+                <legend>Show only</legend>
+                {% if not is_offers %}<label class="tick"><input class="form-check-input" type="checkbox" name="offer" value="1" {% if listing.offers_only %}checked{% endif %}>On offer</label>{% endif %}
+                <label class="tick"><input class="form-check-input" type="checkbox" name="stock" value="1" {% if listing.in_stock_only %}checked{% endif %}>In stock</label>
+            </fieldset>
+            <fieldset>
+                <legend>Price in rupees</legend>
+                <div class="price-range">
+                    <input class="form-control" type="number" name="min" min="0" placeholder="From" aria-label="Lowest price" value="{{ listing.low|default_if_none:'' }}">
+                    <input class="form-control" type="number" name="max" min="0" placeholder="To" aria-label="Highest price" value="{{ listing.high|default_if_none:'' }}">
+                </div>
+            </fieldset>
+            {% if listing.brands %}
+            <fieldset>
+                <legend>Brand</legend>
+                {% for brand in listing.brands %}<label class="tick"><input class="form-check-input" type="checkbox" name="brand" value="{{ brand.slug }}" {% if brand.slug in listing.chosen_brands %}checked{% endif %}>{{ brand.name }}{% if brand.count %}<span class="n">{{ brand.count }}</span>{% endif %}</label>{% endfor %}
+            </fieldset>
+            {% endif %}
+            <button class="btn btn-brand w-100">Show products</button>
+            {% if listing.filter_count %}<a class="btn btn-plain w-100 mt-2" href="{{ request.path }}{% if search_text %}?q={{ search_text|urlencode }}{% endif %}">Clear filters</a>{% endif %}
+        </details>
+        </form>
+        <div>
+            <div class="toolbar">
+                <p>{{ listing.total }} product{{ listing.total|pluralize }}</p>
+                <label>Sort by <select class="form-select" name="sort" form="filter-form" data-autosubmit>{% for key, label in listing.sorts %}<option value="{{ key }}" {% if key == listing.sort %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            </div>
+            {% if listing.total %}
+            <ul class="shelf">{% for product in listing.page %}{% include "partials/item.html" %}{% endfor %}</ul>
+            {% include "partials/pages.html" with page=listing.page page_numbers=listing.page_numbers %}
+            {% else %}
+            <div class="empty"><h2>Nothing on this shelf</h2><p>{% if listing.filter_count %}Clear a filter or widen the price range.{% else %}Check the spelling, or try a shorter word such as “dal” or “soap”.{% endif %}</p><a class="btn btn-brand" href="{% url 'departments' %}">Browse departments</a></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

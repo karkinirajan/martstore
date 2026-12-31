@@ -2,7 +2,12 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Product
+from .models import Category, Department, Product
+
+
+def make_category():
+    department = Department.objects.create(name="Staples", slug="staples", aisle=1)
+    return Category.objects.create(department=department, name="Rice", slug="rice")
 
 
 class ProductModelTest(TestCase):
@@ -26,25 +31,27 @@ class ProductModelTest(TestCase):
         self.assertEqual(products[0], p2)
 
 
-class IndexViewTest(TestCase):
+class InventoryViewTest(TestCase):
     def setUp(self):
+        User.objects.create_user("clerk", "c@c.com", "pass", is_staff=True)
+        self.client.login(username="clerk", password="pass")
         Product.objects.create(p_sku="A", description="desc", quantity=3, location="L", action="N")
         Product.objects.create(
             p_sku="B", description="desc2", quantity=7, location="L2", action="N"
         )
 
     def test_get_200(self):
-        response = self.client.get(reverse("index"))
+        response = self.client.get(reverse("inventory"))
         self.assertEqual(response.status_code, 200)
 
     def test_context_counts(self):
-        response = self.client.get(reverse("index"))
+        response = self.client.get(reverse("inventory"))
         self.assertEqual(response.context["product_count"], 2)
         self.assertEqual(response.context["total_units"], 10)
 
     def test_empty_inventory_total_units_zero(self):
         Product.objects.all().delete()
-        response = self.client.get(reverse("index"))
+        response = self.client.get(reverse("inventory"))
         self.assertEqual(response.context["total_units"], 0)
 
 
@@ -57,6 +64,7 @@ class AboutViewTest(TestCase):
 class SuperuserRequiredViewsTest(TestCase):
     def setUp(self):
         self.superuser = User.objects.create_superuser("admin", "a@a.com", "pass")
+        self.category = make_category()
         self.regular = User.objects.create_user("user", "u@u.com", "pass")
         self.product = Product.objects.create(
             p_sku="SKU-X", description="desc", quantity=1, location="L", action="N"
@@ -84,6 +92,10 @@ class SuperuserRequiredViewsTest(TestCase):
             reverse("product_add"),
             {
                 "p_sku": "NEW",
+                "name": "New rice",
+                "category": self.category.pk,
+                "price": 100,
+                "mrp": 0,
                 "description": "new prod",
                 "quantity": 5,
                 "location": "B2",
@@ -104,6 +116,10 @@ class SuperuserRequiredViewsTest(TestCase):
             reverse("product_update", args=[self.product.id]),
             {
                 "p_sku": "SKU-X",
+                "name": "Rice",
+                "category": self.category.pk,
+                "price": 100,
+                "mrp": 120,
                 "description": "updated",
                 "quantity": 99,
                 "location": "L",

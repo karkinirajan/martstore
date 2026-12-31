@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load store %}
+{% block title %}Online supermarket for Nepal{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="wrap">
+        <div class="hero-copy">
+            <h1>From saag to soap, all on one shelf</h1>
+            <p>Fill your cart from {{ aisles|length }} aisles. We deliver it, or pack it for you to collect.</p>
+            <div class="hero-actions">
+                <a class="btn btn-brand btn-lg" href="{% url 'departments' %}">Shop by department</a>
+                <a class="btn btn-plain btn-lg" href="{% url 'offers' %}">See all offers</a>
+            </div>
+        </div>
+        {% if hero_products %}
+        <div class="gondola">
+            <div class="gondola-sign">On offer now</div>
+            <ul class="shelf">{% for product in hero_products %}{% include "partials/item.html" %}{% endfor %}</ul>
+        </div>
+        {% endif %}
+    </div>
+</section>
+<div class="wrap">
+    <section class="bay">
+        <div class="bay-head"><h2>Find your aisle</h2><a href="{% url 'departments' %}">Every category</a></div>
+        {% if aisles %}<ul class="signs" style="padding-top: .8rem">{% for aisle in aisles %}{% include "partials/sign.html" %}{% endfor %}</ul>
+        {% else %}<div class="empty"><h3>The shelves are empty</h3><p>Run <code>manage.py seed_store</code> to stock them.</p></div>{% endif %}
+    </section>
+    {% if offers %}
+    <section class="bay">
+        <div class="bay-head"><h2>More on offer</h2><a href="{% url 'offers' %}">See all offers</a></div>
+        <ul class="shelf shelf--row" tabindex="0" aria-label="More on offer">{% for product in offers %}{% include "partials/item.html" %}{% endfor %}</ul>
+    </section>
+    {% endif %}
+    {% for shelf in shelves %}
+    <section class="bay">
+        <div class="bay-head"><h2>{{ shelf.title }}</h2><a href="{{ shelf.link.get_absolute_url }}">See all {{ shelf.link.name }}</a></div>
+        <ul class="shelf shelf--row" tabindex="0" aria-label="{{ shelf.title }}">{% for product in shelf.products %}{% include "partials/item.html" %}{% endfor %}</ul>
+    </section>
+    {% endfor %}
+    <section class="bay notes">
+        <div><h3>{% icon "truck" %}Delivery</h3><p>{% for area in areas %}{% if forloop.first %}From {{ area.fee|rupees }}{% if area.free_over %}, and free from {{ area.free_over|rupees }} in {{ area.name }}{% endif %}.{% endif %}{% endfor %} <a href="{% url 'stores' %}">Check your area</a></p></div>
+        <div><h3>{% icon "store" %}Store pickup</h3><p>Order online and collect free from {{ branches|length }} store{{ branches|length|pluralize }}. <a href="{% url 'stores' %}">Find a store</a></p></div>
+        <div><h3>{% icon "wallet" %}Pay when you get it</h3><p>Cash, card machine, or scan a wallet or bank QR at your door or at the counter.</p></div>
+        <div><h3>{% icon "gift" %}MartStore Club</h3><p>Earn 1 point for every Rs. 100 you spend. Each point takes Rs. 1 off a later order. {% if not user.is_authenticated %}<a href="{% url 'register' %}">Join free</a>{% endif %}</p></div>
+    </section>
+</div>
+{% endblock %}

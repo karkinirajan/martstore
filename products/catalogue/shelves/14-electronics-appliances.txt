@@ -1,0 +1,50 @@
+@ Electronics & Appliances | इलेक्ट्रोनिक्स र उपकरण | fan navy orange | #33475f | 14 | Kitchen appliances, heating, cooling and gadgets
+
+# Kitchen Appliances | भान्साका उपकरण | kettle | rice cooker mixer induction chulo ketli
+> Keep the bill for the maker's warranty.
+Baltra | Electric Kettle | 1.5 L=1490, 1.8 L=1690 | kettle grey red
+CG | Electric Kettle | 1.5 L=1390, 1.8 L=1590 | kettle grey blue
+Philips | Electric Kettle | 1.5 L=2990 | kettle black
+Baltra | Rice Cooker, {Deluxe, Regular} | 1 L=2190, 1.8 L=2790 | cooker white red
+CG | Rice Cooker | 1.8 L=2690, 2.8 L=3390 | cooker white blue
+Baltra | Induction Cooktop, {Push Button, Touch} | 2000 W=3490 | cooktop black red
+Baltra | Infrared Cooktop | 2000 W=4190 | cooktop black red
+Philips | Mixer Grinder | 500 W=6490, 750 W=8490 | blender white blue
+Baltra | {Mixer Grinder, Hand Blender, Juicer} | 1 set=3990 | blender red white
+CG | Microwave Oven, {Solo, Grill, Convection} | 20 L=11990, 25 L=15990 | microwave black
+Baltra | {Sandwich Maker, Pop-up Toaster, Egg Boiler, Air Fryer} | 1 pc=2490 | microwave red grey
+Baltra | Pressure Cooker, Electric | 6 L=7490 | cooker grey red
+
+# Heating & Cooling | हिटर र पंखा | fan | hitar pankha fan geyser
+> Leave clear space around heaters and never cover them.
+CG | {Table, Stand, Ceiling} Fan | 1 pc=3290 | fan white blue
+Baltra | {Table, Stand} Fan | 1 pc=2990 | fan white red
+Baltra | Room Heater, {Halogen, Fan, Oil Filled} | 1 pc=2790 | heater grey red
+CG | Room Heater, {Halogen, Quartz} | 1 pc=2590 | heater grey blue
+- | Electric Hot Water Bag | 1 pc=590 | bedding maroon
+- | Air Cooler | 20 L=9990, 40 L=13990 | heater white sky
+
+# Home Appliances | घरायसी उपकरण | iron | istri vacuum
+> Unplug before cleaning.
+Philips | {Dry, Steam} Iron | 1 pc=2790 | iron blue
+Baltra | {Dry, Steam} Iron | 1 pc=1490 | iron red
+Baltra | Vacuum Cleaner | 1200 W=6490, 1600 W=8490 | heater red black
+- | Water Purifier, {Gravity, UV, RO} | 1 pc=8990 | bucket white blue
+- | Weighing Scale, {Kitchen, Bathroom} | 1 pc=1290 | cooktop white
+
+# Personal Appliances | व्यक्तिगत उपकरण | trimmer | dryer daari straightener
+> Do not use near water.
+Philips | {Beard Trimmer, Hair Dryer, Hair Straightener} | 1 pc=2490 | trimmer navy
+Baltra | {Trimmer, Hair Dryer} | 1 pc=1290 | trimmer red
+- | {Digital Thermometer, Blood Pressure Monitor} | 1 pc=990 | trimmer white sky
+
+# Mobile & Audio | मोबाइल र अडियो | earphones | charger cable power bank speaker
+> Use a charger that matches your phone.
+- | USB-C Cable | 1 m=290, 2 m=430 | plug white
+- | Wall Charger, {18 W, 33 W, 65 W} | 1 pc=990 | plug white grey
+- | Power Bank | 10000 mAh=1890, 20000 mAh=2890 | phone black
+- | {Wired Earphones, Wireless Earbuds, Headphones} | 1 pc=1290 | earphones black
+- | Bluetooth Speaker, {Mini, Party} | 1 pc=2490 | speaker black red
+- | Memory Card | 32 GB=690, 64 GB=1090, 128 GB=1790 | box red black
+- | Pen Drive | 32 GB=590, 64 GB=890, 128 GB=1490 | box navy
+- | Phone Cover & Tempered Glass | 1 set=490 | phone sky

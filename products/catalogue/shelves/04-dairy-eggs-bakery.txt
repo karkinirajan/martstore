@@ -1,0 +1,44 @@
+@ Dairy, Eggs & Bakery | दूध, अण्डा र बेकरी | bread tan sky | #2c6fb8 | 4 | Milk, dahi, paneer, eggs and bread
+
+# Milk & Cream | दूध र क्रिम | milkpouch | dudh doodh
+> Keep refrigerated and boil pouch milk before drinking.
+DDC | {Standard, Whole, Cow} Milk | 500 ml=55, 1 L=105 | milkpouch blue white
+Sitaram | {Standard, Full Cream} Milk | 500 ml=56, 1 L=108 | milkpouch green white
+Nestlé | Everyday Dairy Whitener | 200 g=290, 400 g=560 | pouch red white
+Amul | {Taaza Toned, Gold Full Cream} UHT Milk | 1 L=230 | carton blue white
+Amul | Fresh Cream | 250 ml=195, 1 L=690 | carton red cream
+- | Soy Milk, {Plain, Chocolate, Vanilla} | 1 L=280 | carton leaf
+
+# Yoghurt & Lassi | दही र लस्सी | tub | dahi juju dhau mohi
+> Keep refrigerated.
+DDC | {Plain, Sweet} Yoghurt | 200 ml=55, 500 ml=125, 1 L=235 | tub blue white
+- | Juju Dhau | 500 ml=210, 1 L=400 | claypot brown cream
+Nestlé | Fruit Yoghurt, {Strawberry, Mango, Blueberry} | 100 g=75 | tub red
+- | Lassi, {Sweet, Mango, Salted} | 200 ml=60 | cup sky
+- | Greek Yoghurt, {Plain, Honey} | 200 g=190 | tub navy
+
+# Butter, Cheese & Paneer | नौनी, चिज र पनिर | cheese | nauni churpi chhurpi yak
+> Refrigerate, wrapped, below 5 °C.
+DDC | {Salted, Unsalted} Butter | 100 g=135, 500 g=640 | butter blue yellow
+Amul | {Salted, Unsalted} Butter | 100 g=145, 500 g=690 | butter red yellow
+DDC | {Yak, Kanchan, Mozzarella} Cheese | 200 g=360, 500 g=870 | cheese yellow
+Amul | Cheese, {Slices, Cubes, Spread} | 200 g=390 | box red yellow
+- | Fresh Paneer | 200 g=190, 500 g=460, 1 kg=900 | butter white
+- | Churpi, {Soft, Hard} | 100 g=140, 250 g=330 | cheese cream
+
+# Eggs | अण्डा | eggs | anda phul
+> Store pointed end down in the fridge.
+- | {White, Brown} Eggs | 6 pcs=110, 12 pcs=215, 30 pcs=520 | eggs cream
+- | Local Kukhura Eggs | 6 pcs=180, 12 pcs=350 | eggs tan
+- | Quail Eggs | 12 pcs=150 | eggs grey
+
+# Bread & Bakery | पाउरोटी र बेकरी | bread | pauroti roti bread bun
+> Keep at room temperature and check the date on the bag.
+- | {White, Brown, Multigrain, Milk} Bread | 400 g=75, 800 g=140 | bread tan
+- | {Burger, Hot Dog, Dinner} Buns | Pack of 4=70, Pack of 6=100 | bread gold
+- | {Butter, Chocolate} Croissant | 1 pc=90, Pack of 4=340 | croissant gold
+- | {Vanilla, Chocolate, Fruit} Sponge Cake | 250 g=190 | cake brown
+- | {Plain, Chocolate Chip, Blueberry} Muffin | 1 pc=70, Pack of 4=260 | muffin brown
+- | Pizza Base, {Thin, Thick} | Pack of 2=130 | bread cream
+- | {Doughnut, Cream Roll, Puff Pastry} | 1 pc=60 | muffin pink
+- | Rusk, {Plain, Cardamom} | 200 g=85, 400 g=160 | pouch gold

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load store %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="wrap">
+    {% include "staff/_nav.html" %}
+    <h1>Customer orders</h1>
+    <ul class="chips mb-3"><li><a class="chip" href="?" {% if not chosen_status %}aria-current="page"{% endif %}>All</a></li>{% for s in statuses %}<li><a class="chip" href="?status={{ s.value }}" {% if s.value == chosen_status %}aria-current="page"{% endif %}>{{ s.label }} ({{ s.count }})</a></li>{% endfor %}</ul>
+    <div class="scroll-x"><table class="plain-table staff-table"><thead><tr><th>Order</th><th>Customer</th><th>Where</th><th>When</th><th class="num">Items</th><th class="num">Total</th><th>Status</th><th>Next step</th></tr></thead><tbody>
+    {% for order in page %}<tr>
+        <th scope="row"><a href="{{ order.get_absolute_url }}">{{ order.number }}</a><br><span class="muted fw-normal">{{ order.created_at|date:"j M, g:i A" }}</span></th>
+        <td>{{ order.name }}<br>{{ order.phone }}</td>
+        <td>{% if order.is_pickup %}Pickup: {{ order.branch }}{% else %}{{ order.address }}, {{ order.area }}{% endif %}</td>
+        <td>{{ order.date|date:"D j M" }}<br>{{ order.get_slot_display }}</td>
+        <td class="num">{{ order.item_count }}</td><td class="num">{{ order.total|rupees }}</td>
+        <td><span class="status status--{{ order.status }}">{{ order.get_status_display }}</span></td>
+        <td>{% if order.next_status %}<div class="actions">
+            <form method="post" action="{% url 'staff_order_move' order.number %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-brand" name="status" value="{{ order.next_status }}">Mark {{ order.next_status.label|lower }}</button></form>
+            <form method="post" action="{% url 'staff_order_move' order.number %}" data-confirm="Cancel order {{ order.number }} and return its stock?">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="status" value="cancelled"><button class="btn btn-plain">Cancel</button></form>
+        </div>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="8">No orders here.</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% include "partials/pages.html" %}
+</div>
+{% endblock %}

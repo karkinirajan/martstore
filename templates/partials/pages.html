@@ -1,0 +1,8 @@
+{% load store %}
+{% if page.paginator.num_pages > 1 %}
+<nav class="pages" aria-label="Pages">
+    {% if page.has_previous %}<a href="{% query page=page.previous_page_number %}" rel="prev">Previous</a>{% endif %}
+    {% for n in page_numbers %}{% if n == page.number %}<span aria-current="page">{{ n }}</span>{% elif n == page.paginator.ELLIPSIS %}<span>{{ n }}</span>{% else %}<a href="{% query page=n %}" aria-label="Page {{ n }}">{{ n }}</a>{% endif %}{% endfor %}
+    {% if page.has_next %}<a href="{% query page=page.next_page_number %}" rel="next">Next</a>{% endif %}
+</nav>
+{% endif %}

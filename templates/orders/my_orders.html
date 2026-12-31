@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load store %}
+{% block title %}Your orders{% endblock %}
+{% block content %}
+<div class="wrap">
+    <h1>Your orders</h1>
+    <div class="till">
+        <div>
+            {% for order in page %}
+            <article class="order-row"><div><h2 class="h5"><a href="{{ order.get_absolute_url }}">{{ order.number }}</a></h2><p class="muted">{{ order.created_at|date:"j M Y" }}, {{ order.item_count }} item{{ order.item_count|pluralize }}</p></div><div class="text-end"><p><b>{{ order.total|rupees }}</b></p><span class="status status--{{ order.status }}">{{ order.get_status_display }}</span></div></article>
+            {% empty %}<div class="empty"><h2>No orders yet</h2><p>Your orders and bills will be kept here.</p><a class="btn btn-brand" href="{% url 'departments' %}">Shop by department</a></div>{% endfor %}
+            {% include "partials/pages.html" %}
+        </div>
+        <aside class="club"><h2>MartStore Club</h2><div class="points">{{ points_balance }}</div><p>point{{ points_balance|pluralize }} to use, worth {{ points_balance|rupees }}</p>
+            {% if points_entries %}<table class="plain-table"><tbody>{% for entry in points_entries %}<tr><td>{{ entry.reason }}</td><td class="num">{{ entry.points|stringformat:"+d" }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>You earn 1 point for every Rs. 100 of goods when an order is completed.</p>{% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

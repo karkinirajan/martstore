@@ -1,1 +1,1 @@
-web: gunicorn flexylite.wsgi:application --log-file -
+web: gunicorn martstore.wsgi:application --log-file -

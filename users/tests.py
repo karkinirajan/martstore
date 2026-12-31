@@ -114,3 +114,12 @@ class ProfileViewTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.user.refresh_from_db()
         self.assertEqual(self.user.username, "profuser_updated")
+
+
+class LogoutTest(TestCase):
+    def test_logout_button_ends_the_session(self):
+        self.client.force_login(User.objects.create_user("leaver", "l@l.com", "TestPass#123"))
+        page = self.client.get(reverse("profile")).content.decode()
+        self.assertIn(f'method="post" action="{reverse("logout")}"', page)
+        self.client.post(reverse("logout"))
+        self.assertEqual(self.client.get(reverse("profile")).status_code, 302)

@@ -1,0 +1,40 @@
+<footer class="footer">
+    <div class="wrap">
+        <div class="cols">
+            <div>
+                <h2>MartStore</h2>
+                <p>Groceries, household goods and everyday needs, delivered to your door or packed for you to collect.</p>
+            </div>
+            <div>
+                <h2>Shop</h2>
+                <ul>
+                    <li><a href="{% url 'departments' %}">All departments</a></li>
+                    <li><a href="{% url 'offers' %}">Offers</a></li>
+                    <li><a href="{% url 'search' %}?sort=new">New products</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>Help</h2>
+                <ul>
+                    <li><a href="{% url 'track' %}">Track an order</a></li>
+                    <li><a href="{% url 'stores' %}">Stores and delivery areas</a></li>
+                    <li><a href="{% url 'about' %}">About MartStore</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>Your account</h2>
+                <ul>
+                    {% if user.is_authenticated %}
+                    {% if user.is_staff %}<li><a href="{% url 'staff_orders' %}">Staff</a></li>{% endif %}
+                    <li><a href="{% url 'my_orders' %}">Orders and Club points</a></li>
+                    <li><a href="{% url 'profile' %}">Profile</a></li>
+                    <li><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="footer-button">Log out</button></form></li>
+                    {% else %}
+                    <li><a href="{% url 'login' %}">Log in</a></li>
+                    <li><a href="{% url 'register' %}">Create an account</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</footer>
